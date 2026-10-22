@@ -1,0 +1,37 @@
+# Downloaded videos, labels, and generated feature caches.
+# Keep data/samples.json: it is the manifest used to download the videos.
+/data/videos/
+/data/training/
+/data/features/
+
+# Downloaded encoder weights and locally trained models.
+/assets/*.pt
+/assets/*.partial
+/checkpoints/
+
+# Local Python environments and caches.
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+*.egg-info/
+build/
+dist/
+
+# Incomplete downloads and local logs.
+*.partial
+*.log
+
+# Local secrets and machine-specific files.
+.env
+.env.*
+!.env.example
+.DS_Store
+._*
+Thumbs.db
+.idea/
+.vscode/

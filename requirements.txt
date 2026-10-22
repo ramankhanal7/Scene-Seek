@@ -1,0 +1,8 @@
+torch==2.14.1
+torchvision==0.29.1
+numpy==2.5.4
+Pillow==13.0.0
+ftfy==6.3.1
+regex==2026.9.29
+tqdm==4.70.1
+clip @ git+https://github.com/openai/CLIP.git@d05afc436d78f1c48dc0dbf8e5980a9d471f35f6
