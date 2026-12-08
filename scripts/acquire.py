@@ -1,4 +1,5 @@
 """Download the sample clips without storing the full QVHighlights archive."""
+import argparse
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'src'))
@@ -13,25 +14,29 @@ LIMIT = 6 * 1024**3
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--videos-only', action='store_true', help='Skip training annotations.')
+    args = parser.parse_args()
     directory = ROOT / 'data/videos'
     directory.mkdir(parents=True, exist_ok=True)
     rows = read(ROOT / 'data/samples.json')
     wanted = {r['member']: r for r in rows
               if not (directory / f"{r['vid']}.mp4").exists()
               or sha(directory / f"{r['vid']}.mp4") != r['sha256']}
-    training = ROOT / 'data/training'
-    training.mkdir(parents=True, exist_ok=True)
-    for name in ('highlight_train_release.jsonl', 'LICENSE'):
-        path = training / name
-        if not path.exists():
-            url = 'https://raw.githubusercontent.com/jayleicn/moment_detr/main/data/' + name
-            temporary = path.with_suffix('.partial')
-            with urllib.request.urlopen(url, timeout=60) as source, temporary.open('wb') as output:
-                content = source.read(20 * 1024**2 + 1)
-                if len(content) > 20 * 1024**2:
-                    raise RuntimeError('Training data exceeds expected size.')
-                output.write(content)
-            os.replace(temporary, path)
+    if not args.videos_only:
+        training = ROOT / 'data/training'
+        training.mkdir(parents=True, exist_ok=True)
+        for name in ('highlight_train_release.jsonl', 'LICENSE'):
+            path = training / name
+            if not path.exists():
+                url = 'https://raw.githubusercontent.com/jayleicn/moment_detr/main/data/' + name
+                temporary = path.with_suffix('.partial')
+                with urllib.request.urlopen(url, timeout=60) as source, temporary.open('wb') as output:
+                    content = source.read(20 * 1024**2 + 1)
+                    if len(content) > 20 * 1024**2:
+                        raise RuntimeError('Training data exceeds expected size.')
+                    output.write(content)
+                os.replace(temporary, path)
     if not wanted:
         print(f'{len(rows)} sample videos ready.')
         return

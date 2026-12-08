@@ -1,0 +1,170 @@
+{
+  "hardware": {
+    "chip": "Apple M4",
+    "machine": "arm64",
+    "os": "macOS-26.6.2-arm64-arm-64bit",
+    "device": "cpu",
+    "torch_threads": 2,
+    "torch": "2.14.1",
+    "mps_available_but_unused": true
+  },
+  "model": "checkpoints/v2/residual_rank_context_free_s19.pt",
+  "indexing": {
+    "videos": [
+      {
+        "decode": 0.09840666688978672,
+        "preprocess": 0.17745784018188715,
+        "clip_image": 1.890612336806953,
+        "total": 2.1776552917435765,
+        "vid": "_i9qWLsZToY_660.0_810.0",
+        "duration": 127.494033,
+        "frames": 127
+      },
+      {
+        "decode": 0.10536920931190252,
+        "preprocess": 0.20230203494429588,
+        "clip_image": 2.119293668307364,
+        "total": 2.436629290692508,
+        "vid": "pu5p_ojK6BI_360.0_510.0",
+        "duration": 150.0,
+        "frames": 150
+      },
+      {
+        "decode": 0.08370640967041254,
+        "preprocess": 0.19508532993495464,
+        "clip_image": 2.0735270399600267,
+        "total": 2.3609661674126983,
+        "vid": "ocUC_KlLFb4_60.0_210.0",
+        "duration": 150.0,
+        "frames": 150
+      },
+      {
+        "decode": 0.08988672401756048,
+        "preprocess": 0.18804679345339537,
+        "clip_image": 2.142193709500134,
+        "total": 2.429243083111942,
+        "vid": "Q2TqU-Oh7KQ_360.0_510.0",
+        "duration": 150.016683,
+        "frames": 150
+      },
+      {
+        "decode": 0.05080213211476803,
+        "preprocess": 0.18600232899188995,
+        "clip_image": 1.9944684971123934,
+        "total": 2.2400980005040765,
+        "vid": "OG0ZEQamfGs_360.0_510.0",
+        "duration": 150.0,
+        "frames": 150
+      },
+      {
+        "decode": 0.058050256222486496,
+        "preprocess": 0.1864117467775941,
+        "clip_image": 1.9579363334923983,
+        "total": 2.211094125173986,
+        "vid": "jabvgI8GZjM_60.0_210.0",
+        "duration": 146.513033,
+        "frames": 146
+      },
+      {
+        "decode": 0.08536867331713438,
+        "preprocess": 0.19090059772133827,
+        "clip_image": 2.0236623315140605,
+        "total": 2.308349624276161,
+        "vid": "th92F6_caOM_660.0_810.0",
+        "duration": 150.024875,
+        "frames": 150
+      },
+      {
+        "decode": 0.08933767676353455,
+        "preprocess": 0.1855145413428545,
+        "clip_image": 2.024009957909584,
+        "total": 2.307681958191097,
+        "vid": "LOcx4TGqVMk_660.0_810.0",
+        "duration": 150.0,
+        "frames": 150
+      },
+      {
+        "decode": 0.061812011525034904,
+        "preprocess": 0.19087778870016336,
+        "clip_image": 2.0167447896674275,
+        "total": 2.2784941671416163,
+        "vid": "1J7QewIO9tc_210.0_360.0",
+        "duration": 150.024875,
+        "frames": 150
+      },
+      {
+        "decode": 0.08648420684039593,
+        "preprocess": 0.18931687250733376,
+        "clip_image": 2.0257347095757723,
+        "total": 2.310911583714187,
+        "vid": "wZM3Fo-ukdM_210.0_360.0",
+        "duration": 150.016533,
+        "frames": 150
+      }
+    ],
+    "seconds_per_video": {
+      "median": 2.308015791233629,
+      "p90": 2.4299817038699985,
+      "min": 2.1776552917435765,
+      "max": 2.436629290692508,
+      "n": 10
+    },
+    "seconds_per_minute_of_video": {
+      "median": 0.9237247579088974,
+      "p90": 0.979669236921352,
+      "min": 0.8960392002016306,
+      "max": 1.02482692272049,
+      "n": 10
+    },
+    "stage_share": {
+      "decode": 0.03509039678717985,
+      "preprocess": 0.08203918996500706,
+      "clip_image": 0.8788896844808406
+    }
+  },
+  "query_ms": {
+    "text": {
+      "median": 17.557083629071712,
+      "p90": 18.776270747184753,
+      "min": 13.747083954513073,
+      "max": 21.729417145252228,
+      "n": 50
+    },
+    "forward": {
+      "median": 0.48850011080503464,
+      "p90": 0.5925255827605724,
+      "min": 0.4491666331887245,
+      "max": 0.7823742926120758,
+      "n": 50
+    },
+    "decode": {
+      "median": 0.2516251988708973,
+      "p90": 0.3546329215168953,
+      "min": 0.1861676573753357,
+      "max": 0.4609571769833565,
+      "n": 50
+    },
+    "total": {
+      "median": 18.309040926396847,
+      "p90": 19.78103220462799,
+      "min": 14.430958777666092,
+      "max": 22.503916174173355,
+      "n": 50
+    },
+    "clip_score_decode": {
+      "median": 0.19293790683150291,
+      "p90": 0.2746746875345707,
+      "min": 0.13570766896009445,
+      "max": 0.3481246531009674,
+      "n": 50
+    }
+  },
+  "throughput": {
+    "model_batch1_qps": 2300.2035006709043,
+    "model_batch64_qps": 756.8973735242733,
+    "clip_similarity_qps": 27212.33044900295,
+    "excess_decode_qps": 5772.221186003779,
+    "n_queries": 683
+  },
+  "notes": "Indexing is one-time per video and cached by the demo. Query timings exclude HTTP and JSON. Decode = ffmpeg frame extraction (time waiting on the pipe) plus ffprobe."
+}

@@ -1,6 +1,6 @@
 # Scene Seek v2: changes since the status report
 
-This is a running log of the model work that followed the status report of October 23. For each change it records what we did, why we did it, and how it relates to the original proposal and the status report. It ends with a list of what still has to go into the final report. Result numbers are filled in as each milestone finishes. Until then they are marked _pending_.
+This is a running log of the model work that followed the status report of October 23. For each change it records what we did, why we did it, and how it relates to the original proposal and the status report. It is the technical change log for the code submission. All milestones are finished. Result numbers live in `results/v2/` (tables in `results/v2/report_tables.md`, figures in `results/v2/figures/`). The write-up and every number quoted for the report are in `../Final Report Updates.md`, so this file does not repeat them.
 
 ## Why we changed course
 
@@ -29,24 +29,24 @@ Code changes: `RelevanceModel` gets an optional `padding` argument. The default 
 
 *Relation to the proposal:* Week 4 said "temporal model that beats context-free baseline. If not, investigate the issue." This milestone is that investigation.
 
-Results: _pending_
+Results: `results/v2/milestone0_diagnostics.json`; figures `m0_query_sensitivity.png`, `m0_boundary_picks.png`.
 
 ### Milestone 1: full training data from the official features
 
 - `scripts/prepare_official.py` packs the official pre-extracted QVHighlights features: CLIP and SlowFast, 2-second clips, from the Moment-DETR release `moment_detr_features.tar.gz`. It encodes all queries with our own frozen CLIP text encoder.
 - **Data source.** The official Google Drive link in the Moment-DETR README has expired. We use a third-party copy on Hugging Face (`dpaul06/QVHighlights_preprocessed`, same file name and size, about 8.1 GB). Jared approved this on December 8. The feature parity check below verifies it against our own CLIP features, and the report must cite it as a mirror.
 - **New splits** (`src/scene_seek/qvh.py`). All splits are source-disjoint and deterministic with seed 17. The pilot's 21 test and 20 validation sources never enter training.
-  - `train`: about 85% of training-release sources, roughly 6,100 queries.
+  - `train`: about 85% of training-release sources, 6,003 queries.
   - `select`: about 7.5%. Used only to choose checkpoints and decoder settings.
-  - `report`: about 7.5%, plus the pilot validation and test sources. Every milestone chart on the results page uses this split.
-  - `final`: the official QVHighlights **val** split, 1,549 labelled queries. It is used once, by `scripts/evaluate_final.py --confirm`, after the model is frozen.
+  - `report`: about 7.5%, plus the pilot validation and test sources. Every milestone table and figure uses this split.
+  - `final`: the official QVHighlights **val** split, 1,550 labelled queries. It was used once, on December 8, by `scripts/evaluate_final.py --confirm`, after all models were frozen (`results/v2/final_official_val.json`). It must not be used again.
 - **Feature parity check.** Compares the official CLIP features with our own pipeline on the sample videos, because the demo indexes videos with our own pipeline.
 - **Checkpoint selection now uses retrieval mAP on `select`.** Validation loss is still logged.
 - The pilot MLP and TCN are retrained unchanged on the full data (`pilot_mlp_full`, `pilot_tcn_full`, `pilot_tcn_full_replicate`). This isolates the effect of data scale.
 
 *Relation to the proposal:* the Week 1 plan was to "download QVHighlights and confirm raw videos and pre-extracted CLIP/SlowFast features load". The status report said we extract our own features instead. We now use the pre-extracted features for training and evaluation and keep our own pipeline for the demo. The proposal's Week 10 plan was to evaluate on the "held-out QVHighlights val split". `final` is that split, which also makes our numbers comparable to published results. The status-report limitation that "these are small-sample results, not official QVHighlights test scores" no longer applies to the final table.
 
-Results: _pending_
+Results: `results/v2/data_report.json` (split sizes, feature parity), `results/v2/runs/pilot_*`.
 
 ### Milestone 2: a CLIP-residual model and a ranking objective
 
@@ -69,7 +69,7 @@ Experiments: `residual_bce` (BCE only) and `residual_rank` (BCE, ranking and mis
 
 *Relation to the proposal:* the proposal's model was to "combine the query encoding with each segment's encoded features and learn to predict whether the segment belongs to the queried event", with a TCN that has "query conditioning at every position". This is still that model. What changed is that it keeps CLIP's similarity signal and learns a correction on top of it, and it trains for ranking rather than foreground probability alone.
 
-Results: _pending_
+Results: `results/v2/runs/residual_*`; figure `main_comparison*.png`.
 
 ### Milestone 3: ablations (does each part help?)
 
@@ -77,42 +77,110 @@ Results: _pending_
 - `residual_rank_no_clip_term`: drops the CLIP similarity term.
 - `residual_rank_slowfast`: adds the official SlowFast motion features. The proposal argued that neighbouring frames are needed to tell apart actions that look alike in single frames, and this tests that directly.
 
-Results: _pending_
+Results: `results/v2/runs/residual_rank_*`; figure `ablations.png`.
 
 ### Milestone 4: variable-length decoding
 
-`decode_multi` in `src/scene_seek/decoding.py` slides windows of 4, 8, 14, 24, 40 and 70 seconds. Each window is scored as the mean score inside it minus a contrast weight times the mean score outside it. The contrast is chosen on `select`. The threshold for threshold decoding is now also chosen on `select`, which fixes the status report's issue that "both learned models returned no intervals at the initial 0.5 probability threshold". Fixed-window decoding (14 s) is kept as a comparison. Ground-truth moments range from 2 to 54 seconds (10th to 90th percentile, median 16), so a single window cannot fit them.
+Two variable-length decoders were added in `src/scene_seek/decoding.py`:
+
+- **`decode_excess` (excess-mass).** This is the best decoder for every model and the demo default. Each segment counts as (score − τ) × width, with τ = mean + k·std of that video's scores. The decoder takes the interval with the largest total excess, then applies NMS. k is chosen on `select`.
+- **`decode_multi`.** It slides windows of 4, 8, 14, 24, 40 and 70 seconds. Each window is scored as the mean score inside it minus a contrast weight times the mean score outside it. The contrast is chosen on `select`. The threshold for threshold decoding is now also chosen on `select`, which fixes the status report's issue that "both learned models returned no intervals at the initial 0.5 probability threshold". Fixed-window decoding (14 s) is kept as a comparison. Ground-truth moments range from 2 to 54 seconds (10th to 90th percentile, median 16), so a single window cannot fit them.
 
 *Relation to the proposal:* the proposal (Week 4) planned to compare decoding strategies such as threshold-and-merge and top-k proposals, and the status report listed "score calibration and threshold selection using validation data". Learned start/end boundary heads are a stretch goal.
 
-Results: _pending_
+Results: `results/v2/milestone4_decoding.json`; figure `decoders.png`. `scripts/decode_v2.py` tunes the parameters on `select` and scores `report`.
+
+### Demo (December 8)
+
+- **The demo now runs our model.** It loads `residual_rank_context_free`, seed 19. This model is context-free and uses only CLIP features. `scripts/select_demo_model.py` chose it as the best CLIP-only checkpoint by excess-mass mAP on `select`.
+- **Why CLIP-only:** the demo has no SlowFast extractor. The decision is documented in `../Final Report Updates.md`.
+- **Shipped with the code.** The checkpoint (1.3 MB) and its decoder settings are in `assets/demo_v2/`, so a fresh clone runs without the feature download or v2 training. If the checkpoint is missing or its sha256 does not match, the demo falls back to CLIP and the old model with a warning.
+- **Methods shown:** our model, frozen CLIP, and the status-report temporal model (`checkpoints/tcn.pt`, trained by the original setup).
+- **Decoders:** excess-mass (the default), threshold-and-merge, and fixed windows.
+- **Decoder settings:** for our model and CLIP they were tuned on `select`. The old model's settings are borrowed: k from the v2 pilot heads, plus its original threshold of 0.5 and 14 s window. They were not tuned for that checkpoint, and the UI says so.
+- **FFmpeg:** if FFmpeg is not on PATH, the demo tries the optional `static-ffmpeg` binaries.
+- **Latency:** `scripts/latency_v2.py` writes `results/v2/latency.json`.
+- **Qualitative examples:** `scripts/qualitative_v2.py` writes `results/v2/qualitative.md`. It uses the 49 demo clips from the `report` split.
+
+### Provenance
+
+`scripts/provenance_v2.py` writes `checkpoints/v2/MANIFEST.json`. It records the following for each checkpoint:
+
+- sha256, experiment, seed and selected epoch.
+- Its stored config, and whether that config still equals `EXPERIMENTS`. All 24 checkpoints match.
+- The matching `results/v2/runs/.../summary.json` and its sha256.
+
+For the data and code it records:
+
+- sha256 of the sorted query-id list for each split, and a check that the packed cache holds exactly those ids.
+- sha256 of every packed feature file, and the feature mirror URL.
+- The git commit.
+- Whether each training-code file is unchanged since the first checkpoint was written.
+
+Limits:
+
+- No commit hash was stored at training time. Commit 7e18eff was made about 20 minutes after the last checkpoint. The training files' modification times show they did not change after training started.
+- The one exception is `experiment.py`. During training it gained the excess-mass option in `decode_all`. Checkpoint selection uses fixed-window decoding, which that edit did not touch.
+- The feature archive was streamed and never kept, so its own hash is unknown. The packed cache is hashed instead.
+
+`tests/test_provenance.py` checks the configs and the manifest hashes. It skips on a fresh clone that has no checkpoints.
+
+### Negative sampling check
+
+`mismatched_query` uses `query.roll(1, 0)`, so each training item is paired with the previous query in its shuffled batch of 32. The rates below were measured over one exact seed-17 epoch (6,003 pairs) and 20 further shuffled epochs (120,060 pairs).
+
+| Check | Result |
+|---|---|
+| Same video | 0 in the seed-17 epoch; 2 of 120,060 overall (0.002%). Only 101 of 5,902 training videos have a second query. |
+| Same source video (a different 150 s clip of the same YouTube video) | 0.05% |
+| Near-duplicate query (CLIP text cosine > 0.9) | 0.006% |
+| CLIP text cosine > 0.8 | 0.46% |
+| Leakage | None. Negatives come only from the current training batch. `train` shares no videos or sources with `select`, `report` or `final`. |
+
+These false-negative rates are negligible, so the loss code was left unchanged and nothing was retrained.
 
 ## How to reproduce
 
 ```sh
 # 0. Diagnostics on the existing pilot models (needs only the sample videos)
 .venv/bin/python scripts/diagnose_pilot.py
-# 1. Download moment_detr_features.tar.gz (Moment-DETR README, about 8 GB) to data/official/.
-#    No need to extract it: features are packed straight from the tarball (about 3 GB result).
+# 1. Download moment_detr_features.tar.gz (about 8 GB; the Hugging Face mirror above) to data/official/.
+#    No need to extract it: features are packed straight from the tarball (about 3.4 GB result).
 .venv/bin/python scripts/prepare_official.py --tar data/official/moment_detr_features.tar.gz --device mps
 .venv/bin/python scripts/baselines_v2.py
 .venv/bin/python scripts/train_v2.py --milestone 1
 .venv/bin/python scripts/train_v2.py --milestone 2
 .venv/bin/python scripts/train_v2.py --milestone 3
-.venv/bin/python scripts/progress_v2.py   # writes results/v2/progress.json for the results page
-# Once, after freezing the model:
-.venv/bin/python scripts/evaluate_final.py --experiments <names> --confirm
+.venv/bin/python scripts/decode_v2.py           # milestone 4: decoder tuning on select, scored on report
+.venv/bin/python scripts/progress_v2.py
+.venv/bin/python scripts/report_assets.py       # tables and figures
+.venv/bin/python scripts/provenance_v2.py       # checkpoints/v2/MANIFEST.json
+.venv/bin/python scripts/select_demo_model.py   # assets/demo_v2 (the demo model)
+.venv/bin/python scripts/latency_v2.py
+.venv/bin/python scripts/qualitative_v2.py
+# Done once on December 8, after freezing all models. Do not run again:
+# .venv/bin/python scripts/evaluate_final.py --confirm
 .venv/bin/python -m unittest discover -s tests -v
 ```
 
-## Still to add for the final report
+## Status
 
-- [ ] Milestone 0–4 tables and plots, from `results/v2/progress.json`.
-- [ ] Final table on official QVHighlights val: trivial baselines, frozen CLIP, the pilot heads trained on full data, our v2 model, and its ablations (context-free, no CLIP term, SlowFast), as mean ± std over 3 seeds.
-- [ ] Published reference rows (Moment-DETR, QD-DETR) on QVHighlights val, cited and marked as not run by us.
-- [ ] Feature parity numbers (official compared with our CLIP features), and what they mean for the demo.
-- [ ] Ablations the proposal promised that are not yet done: segment length (1, 2, 4 s; needs our own feature pipeline) and receptive field and dilation depth. Either run them or say explicitly that they were cut.
-- [ ] Latency: indexing time compared with query time, reported separately as the proposal says. The timing logs already exist in `results/heldout/`.
-- [ ] Our own recorded and annotated clip set (the proposal targets 25–30 clips) and the user study (about 10 participants): run them in reduced form, or state that they were cut.
-- [ ] The demo should use the v2 model. The interface still loads the pilot heads.
-- [ ] A limitations section: frozen CLIP and SlowFast encoders, a single dataset, and no learned boundary heads unless we add them.
+Done:
+- Milestones 0–4.
+- The one-time official val evaluation.
+- Published reference rows, checked against the papers.
+- Feature parity.
+- Latency.
+- Qualitative examples.
+- The demo on the v2 model.
+- The provenance manifest.
+- The negative-sampling check.
+
+The write-up, with all numbers, is `../Final Report Updates.md`.
+
+Cut (the report should say so):
+- The user study.
+- The team-recorded clip set; demo sample clips are used instead.
+- The segment-length and receptive-field ablations.
+- Multi-query clip assembly and export.
+- Live SlowFast extraction in the demo (future work).

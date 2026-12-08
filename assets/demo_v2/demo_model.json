@@ -1,0 +1,29 @@
+{
+  "final": {
+    "experiment": "residual_rank_context_free",
+    "seed": 19,
+    "checkpoint": "assets/demo_v2/residual_rank_context_free_s19.pt",
+    "sha256": "6c2bb4f86bda6bdf6c60270a3076003631f0ecc899d40b9ea0a996c384894f7b",
+    "description": "CLIP-only input, context-free (each 2 s segment scored without its neighbours)",
+    "select_excess_mAP": 41.42437940088316,
+    "select_excess_R1@0.5": 60.338345864661655,
+    "threshold": 0.12449712678790092,
+    "k": 0.25,
+    "settings_source": "threshold and k tuned for this checkpoint on select (milestone4_decoding.json)"
+  },
+  "clip": {
+    "threshold": 0.23581141978502274,
+    "k": 0.5,
+    "settings_source": "tuned for frozen CLIP on select (milestone4_decoding.json)"
+  },
+  "old_tcn": {
+    "checkpoint": "checkpoints/tcn.pt",
+    "threshold": 0.5,
+    "k": 0.25,
+    "window": 14.0,
+    "description": "status-report temporal model (TCN), trained by scripts/train.py on 64 queries",
+    "settings_source": "NOT tuned for this checkpoint: k is borrowed from the v2 pilot heads (MLP/TCN retrained on the full train split; all chose this k on select), threshold 0.5 and the fixed window are the status-report defaults"
+  },
+  "window": 16.0,
+  "why": "Demo has no SlowFast extractor, so the best CLIP-only checkpoint by select-split excess-mass mAP."
+}

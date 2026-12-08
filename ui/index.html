@@ -12,8 +12,8 @@
 <p id="example-note" class="hint"></p>
 <div class="label-row"><label for="query">What are you looking for?</label><button id="reset" type="button" class="text-button" disabled>Clear</button></div>
 <textarea id="query" rows="4" maxlength="500" required disabled placeholder="Describe a moment in this video"></textarea>
-<label for="decoder">Interval selection</label><select id="decoder"><option value="threshold">Threshold & merge</option><option value="fixed">Fixed 14-second windows</option></select>
-<p class="hint">Applies to the trained models. CLIP always uses fixed windows.</p>
+<label for="decoder">Interval selection</label><select id="decoder"><option value="excess" selected>Excess-mass intervals (best)</option><option value="threshold">Threshold & merge</option><option value="fixed">Fixed 16-second windows</option></select>
+<p class="hint">Applies to every method. Settings were tuned on held-out validation data for our model and CLIP; the old model reuses borrowed settings.</p>
 <button id="run" class="primary" disabled type="submit"><span>Find moments</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
 
 <p id="error" role="alert" hidden></p>
@@ -25,8 +25,8 @@
 <div class="video-meta"><span id="playing">Select a video to begin</span><span id="duration" class="time"></span></div>
 <section class="results" aria-labelledby="results-title">
 <div class="results-header"><h2 id="results-title">Matches</h2><span id="timing" class="hint"></span></div>
-<div class="tabs" role="tablist" aria-label="Prediction method"><button role="tab" id="tab-tcn" aria-controls="result-panel" aria-selected="true" data-method="tcn">Temporal</button><button role="tab" id="tab-mlp" aria-controls="result-panel" aria-selected="false" tabindex="-1" data-method="mlp">Context-free</button><button role="tab" id="tab-clip" aria-controls="result-panel" aria-selected="false" tabindex="-1" data-method="clip">CLIP baseline</button></div>
-<div id="result-panel" role="tabpanel" aria-labelledby="tab-tcn"><p id="empty" class="empty">Run a description to see predicted moments here.</p><div id="output" hidden><div class="result-summary"><strong id="method-name"></strong></div><div class="track-wrap"><div class="track-label">Predicted</div><div id="pred-track" class="track"></div><div class="axis"><span>0:00</span><span id="axis-end"></span></div></div><p id="result-note" class="hint"></p><div id="candidates"></div></div></div>
+<div class="tabs" role="tablist" aria-label="Prediction method"><button role="tab" id="tab-final" aria-controls="result-panel" aria-selected="true" data-method="final">Our model (context-free)</button><button role="tab" id="tab-clip" aria-controls="result-panel" aria-selected="false" tabindex="-1" data-method="clip">CLIP baseline</button><button role="tab" id="tab-old_tcn" aria-controls="result-panel" aria-selected="false" tabindex="-1" data-method="old_tcn">Old model</button></div>
+<div id="result-panel" role="tabpanel" aria-labelledby="tab-final"><p id="empty" class="empty">Run a description to see predicted moments here.</p><div id="output" hidden><div class="result-summary"><strong id="method-name"></strong></div><div class="track-wrap"><div class="track-label">Predicted</div><div id="pred-track" class="track"></div><div class="axis"><span>0:00</span><span id="axis-end"></span></div></div><p id="result-note" class="hint"></p><div id="candidates"></div></div></div>
 </section>
 </section>
 </div>

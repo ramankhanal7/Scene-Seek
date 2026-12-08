@@ -1,6 +1,6 @@
 # Scene Seek
 
-Search sample videos with a text description, compare our temporal and context-free models with CLIP, and play matching moments.
+Search sample videos with a text description, compare our final model (frozen CLIP plus a learned, context-free correction) with plain CLIP and the status-report model, and play matching moments.
 
 Install **Python 3.12**, **Git**, and **FFmpeg** (`ffmpeg` and `ffprobe` on PATH). From the cloned repo, run:
 
@@ -10,9 +10,25 @@ python3.12 run.py
 
 Open **http://127.0.0.1:8765**. On Windows, use `py -3.12 run.py`.
 
-First run installs dependencies, downloads 128 sample videos and training labels, downloads the pretrained CLIP encoder, and trains our two models locally. Allow several minutes and about 3 GB of disk space. CLIP stays frozen; only our models are trained.
+First run installs dependencies and downloads 128 sample videos and the pretrained CLIP encoder. The included v2 model is ready to use without training or evaluation.
 
-Later runs reuse downloaded data and trained models. Use `python3.12 run.py --retrain` to train again, or add `--skip-install` to skip dependency installation and run offline after setup. Downloaded data, weights and caches stay out of Git.
+Later runs reuse the downloaded files. Add `--skip-install` to skip dependency installation. To train the optional status-report comparison models, run `python3.12 run.py --retrain`.
+
+The demo compares these methods:
+- **Our model:** context-free and CLIP-only; each 2 s segment is scored without its neighbours, and no SlowFast features are used.
+- **Frozen CLIP.**
+- **The status-report temporal model, when its local checkpoint is available.**
+
+Our model is shipped with the repository in `assets/demo_v2/` (a 1.3 MB checkpoint plus `demo_model.json` with its decoder settings), so a fresh clone needs no 8 GB feature download and no v2 training. If the shipped checkpoint is missing, the demo prints a warning and still offers CLIP and any available status-report model.
+
+Decoding:
+- The default is excess-mass intervals. Threshold-and-merge and fixed windows are also offered.
+- For our model and CLIP, the decoder settings were tuned on the select split.
+- The status-report model has no tuned settings of its own. It borrows k from the v2 pilot heads and uses its original threshold (0.5) and 14 s window.
+
+To rebuild the shipped model from the full pipeline ([CHANGES_V2.md](CHANGES_V2.md)), run `scripts/train_v2.py` and then `python scripts/select_demo_model.py`.
+
+FFmpeg must be on PATH for setup. If the optional `static-ffmpeg` package is installed in `.venv`, the demo uses its bundled binaries when FFmpeg is missing.
 
 ## Held-out evaluation
 

@@ -26,7 +26,7 @@ def digest(path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--skip-install', action='store_true', help='Use an already installed .venv.')
-    parser.add_argument('--retrain', action='store_true', help='Retrain the Scene Seek models from scratch.')
+    parser.add_argument('--retrain', action='store_true', help='Train the optional status-report comparison models from scratch.')
     args = parser.parse_args()
     if sys.version_info[:2] != (3, 12):
         raise SystemExit('Use Python 3.12 for the pinned environment: python3.12 scripts/setup_demo.py')
@@ -59,8 +59,11 @@ def main():
         if digest(partial) != WEIGHT_SHA:
             raise RuntimeError('CLIP checksum mismatch; incomplete file retained for diagnosis')
         os.replace(partial, weight)
-    run('scripts/acquire.py')
-    run('scripts/train.py', *(['--retrain'] if args.retrain else []))
+    if args.retrain:
+        run('scripts/acquire.py')
+        run('scripts/train.py', '--retrain')
+    else:
+        run('scripts/acquire.py', '--videos-only')
     # Startup validation without binding a port.
     run('-c', "import sys; sys.path.insert(0,'src'); from scene_seek.demo import Demo; d=Demo(); print('Validated',len(d.videos),'sample videos.')")
     print('Ready.', flush=True)

@@ -1,4 +1,4 @@
-"""Set up dependencies and data, train if needed, and launch Scene Seek."""
+"""Set up dependencies and data, optionally train legacy models, and launch Scene Seek."""
 import subprocess
 from pathlib import Path
 from scripts.setup_demo import main

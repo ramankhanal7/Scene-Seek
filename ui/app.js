@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const video = $('video');
 const tabs = [...document.querySelectorAll('[role=tab]')];
-let examples = [], current, result = null, method = 'tcn', stopAt = null, busy = false;
+let examples = [], current, result = null, method = 'final', stopAt = null, busy = false;
 const time = seconds => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 const span = (a, b) => `${time(a)} – ${time(b)}`;
 const playIcon = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="11"/><path d="m11 9 8 5-8 5Z"/></svg>';
@@ -48,11 +48,12 @@ function render() {
   $('result-panel').setAttribute('aria-labelledby', `tab-${method}`);
   if (!result) return;
   const r = result.results.find(r => r.id === method);
+  if (!r) { $('empty').hidden = false; $('output').hidden = true; $('empty').textContent = (result.notes && result.notes[0]) || 'This method is not available on this machine.'; return; }
   $('empty').hidden = true; $('output').hidden = false;
   $('method-name').textContent = r.label;
   $('axis-end').textContent = time(current.duration);
   track('pred-track', r.predictions, 'Predicted interval');
-  $('result-note').textContent = !r.predictions.length ? 'No segments passed the threshold. Try fixed windows or compare with CLIP.' : `${r.predictions.length} ranked ${r.predictions.length === 1 ? 'match' : 'matches'} · ${r.decoder === 'fixed' ? '14-second windows' : 'Threshold & merge'}. Select a match to play just that interval.`;
+  $('result-note').textContent = !r.predictions.length ? 'No segments passed the threshold. Try excess-mass intervals or compare with CLIP.' : `${r.predictions.length} ranked ${r.predictions.length === 1 ? 'match' : 'matches'} · ${r.decoder_label}${r.decoder === 'fixed' ? ` (${r.window.toFixed(0)} s)` : ''}. Select a match to play just that interval.${r.id === 'old_tcn' ? ' Decoder settings for the old model are borrowed, not tuned for it.' : ''}`;
   $('candidates').replaceChildren();
   r.predictions.forEach(([a, b], i) => {
     const button = document.createElement('button'); button.className = 'candidate';

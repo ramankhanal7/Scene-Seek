@@ -1,0 +1,1463 @@
+{
+  "aggregate": {
+    "n_clips": 49,
+    "R1@0.5_ours": 59.183673469387756,
+    "R1@0.5_clip": 53.06122448979592,
+    "mean_iou_ours": 0.5486862423704609,
+    "mean_iou_clip": 0.5181543283378337,
+    "ours_better": 18,
+    "clip_better": 14
+  },
+  "decoder": "excess",
+  "model": "checkpoints/v2/residual_rank_context_free_s19.pt",
+  "examples": [
+    {
+      "vid": "wZM3Fo-ukdM_210.0_360.0",
+      "qid": 604,
+      "query": "Person makes food in a buffet.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          76,
+          96
+        ]
+      ],
+      "ours": [
+        76.0,
+        96.0
+      ],
+      "clip": [
+        76.0,
+        96.0
+      ],
+      "iou_ours": 1.0,
+      "iou_clip": 1.0,
+      "figure": "figures/qual_01.png",
+      "category": "Success (both methods find it)"
+    },
+    {
+      "vid": "M4WdJpWG21U_210.0_360.0",
+      "qid": 9174,
+      "query": "A man is presenting the weather.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          0,
+          28
+        ]
+      ],
+      "ours": [
+        0.0,
+        28.0
+      ],
+      "clip": [
+        0.0,
+        30.0
+      ],
+      "iou_ours": 1.0,
+      "iou_clip": 0.9333333333333333,
+      "figure": "figures/qual_02.png",
+      "category": "Success (both methods find it)"
+    },
+    {
+      "vid": "rbPeZ0PFdkk_60.0_210.0",
+      "qid": 639,
+      "query": "A woman holding a baby girl on during a Disney ride",
+      "duration": 150.016533,
+      "truth": [
+        [
+          82,
+          122
+        ]
+      ],
+      "ours": [
+        82.0,
+        122.0
+      ],
+      "clip": [
+        82.0,
+        122.0
+      ],
+      "iou_ours": 1.0,
+      "iou_clip": 1.0,
+      "figure": "figures/qual_03.png",
+      "category": "Success (both methods find it)"
+    },
+    {
+      "vid": "CnmEkGPQvPo_510.0_660.0",
+      "qid": 8989,
+      "query": "Woman in striped shirt paces around a green room.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          54,
+          110
+        ]
+      ],
+      "ours": [
+        52.0,
+        112.0
+      ],
+      "clip": [
+        16.0,
+        40.0
+      ],
+      "iou_ours": 0.9333333333333333,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_04.png",
+      "category": "Our model beats CLIP"
+    },
+    {
+      "vid": "yoq80syzW0A_210.0_360.0",
+      "qid": 9169,
+      "query": "An old carpenter takes care of his bedridden mother as they try to recover from the Camp Fire in California",
+      "duration": 150.0,
+      "truth": [
+        [
+          80,
+          150
+        ]
+      ],
+      "ours": [
+        54.0,
+        134.0
+      ],
+      "clip": [
+        96.0,
+        108.0
+      ],
+      "iou_ours": 0.5625,
+      "iou_clip": 0.17142857142857143,
+      "figure": "figures/qual_05.png",
+      "category": "Our model beats CLIP"
+    },
+    {
+      "vid": "hTut-vuUzI0_510.0_660.0",
+      "qid": 6893,
+      "query": "Mother and son hold and play with a paper airplane",
+      "duration": 150.016533,
+      "truth": [
+        [
+          2,
+          22
+        ],
+        [
+          36,
+          56
+        ]
+      ],
+      "ours": [
+        70.0,
+        146.0
+      ],
+      "clip": [
+        38.0,
+        50.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.6,
+      "figure": "figures/qual_06.png",
+      "category": "CLIP beats our model"
+    },
+    {
+      "vid": "VoiahGMczYQ_60.0_210.0",
+      "qid": 9170,
+      "query": "Waters are rushing causing a waterfall and a mudslide near some homes.",
+      "duration": 150.0,
+      "truth": [
+        [
+          0,
+          12
+        ],
+        [
+          14,
+          40
+        ]
+      ],
+      "ours": [
+        0.0,
+        64.0
+      ],
+      "clip": [
+        0.0,
+        42.0
+      ],
+      "iou_ours": 0.40625,
+      "iou_clip": 0.6190476190476191,
+      "figure": "figures/qual_07.png",
+      "category": "CLIP beats our model"
+    },
+    {
+      "vid": "VXPyKbhNzKM_210.0_360.0",
+      "qid": 606,
+      "query": "Man sits on a bench while a woman is talking.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          36,
+          54
+        ]
+      ],
+      "ours": [
+        106.0,
+        116.0
+      ],
+      "clip": [
+        106.0,
+        130.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_08.png",
+      "category": "Failure (both miss)"
+    },
+    {
+      "vid": "--d84Ars5ng_60.0_210.0",
+      "qid": 7,
+      "query": "Two women are hanging out in a restaurant together.",
+      "duration": 150.0,
+      "truth": [
+        [
+          70,
+          94
+        ],
+        [
+          104,
+          112
+        ]
+      ],
+      "ours": [
+        134.0,
+        150.0
+      ],
+      "clip": [
+        130.0,
+        150.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_09.png",
+      "category": "Failure (both miss)"
+    },
+    {
+      "vid": "XSi9PFacbgA_210.0_360.0",
+      "qid": 632,
+      "query": "Hand picks the portions of his food for the plate.",
+      "duration": 150.0,
+      "truth": [
+        [
+          16,
+          42
+        ]
+      ],
+      "ours": [
+        120.0,
+        150.0
+      ],
+      "clip": [
+        92.0,
+        108.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_10.png",
+      "category": "Failure (both miss)"
+    }
+  ],
+  "all": [
+    {
+      "vid": "Q2TqU-Oh7KQ_360.0_510.0",
+      "qid": 1,
+      "query": "Woman wears a white top walking down the street.",
+      "duration": 150.016683,
+      "truth": [
+        [
+          72,
+          102
+        ]
+      ],
+      "ours": [
+        72.0,
+        100.0
+      ],
+      "clip": [
+        70.0,
+        100.0
+      ],
+      "iou_ours": 0.9333333333333333,
+      "iou_clip": 0.875
+    },
+    {
+      "vid": "wZM3Fo-ukdM_210.0_360.0",
+      "qid": 604,
+      "query": "Person makes food in a buffet.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          76,
+          96
+        ]
+      ],
+      "ours": [
+        76.0,
+        96.0
+      ],
+      "clip": [
+        76.0,
+        96.0
+      ],
+      "iou_ours": 1.0,
+      "iou_clip": 1.0,
+      "figure": "figures/qual_01.png",
+      "category": "Success (both methods find it)"
+    },
+    {
+      "vid": "QZJJO5yAPnk_60.0_210.0",
+      "qid": 605,
+      "query": "Vlogger shows the camera from different angles.",
+      "duration": 150.0,
+      "truth": [
+        [
+          36,
+          60
+        ]
+      ],
+      "ours": [
+        32.0,
+        58.0
+      ],
+      "clip": [
+        30.0,
+        62.0
+      ],
+      "iou_ours": 0.7857142857142857,
+      "iou_clip": 0.75
+    },
+    {
+      "vid": "VXPyKbhNzKM_210.0_360.0",
+      "qid": 606,
+      "query": "Man sits on a bench while a woman is talking.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          36,
+          54
+        ]
+      ],
+      "ours": [
+        106.0,
+        116.0
+      ],
+      "clip": [
+        106.0,
+        130.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_08.png",
+      "category": "Failure (both miss)"
+    },
+    {
+      "vid": "62DoGcXSsN8_510.0_660.0",
+      "qid": 6888,
+      "query": "A man is creeping through the brush with camouflage on and a hood over his hat.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          0,
+          30
+        ]
+      ],
+      "ours": [
+        0.0,
+        50.0
+      ],
+      "clip": [
+        0.0,
+        50.0
+      ],
+      "iou_ours": 0.6,
+      "iou_clip": 0.6
+    },
+    {
+      "vid": "ElEhQFjC9sI_510.0_660.0",
+      "qid": 6889,
+      "query": "Teen girl styles her hair.",
+      "duration": 150.0,
+      "truth": [
+        [
+          26,
+          50
+        ]
+      ],
+      "ours": [
+        0.0,
+        58.0
+      ],
+      "clip": [
+        8.0,
+        50.0
+      ],
+      "iou_ours": 0.41379310344827586,
+      "iou_clip": 0.5714285714285714
+    },
+    {
+      "vid": "MkAzZOjgM5k_210.0_360.0",
+      "qid": 610,
+      "query": "A man in yellow is getting and trying an expresso shot.",
+      "duration": 150.0,
+      "truth": [
+        [
+          12,
+          46
+        ]
+      ],
+      "ours": [
+        6.0,
+        46.0
+      ],
+      "clip": [
+        4.0,
+        46.0
+      ],
+      "iou_ours": 0.85,
+      "iou_clip": 0.8095238095238095
+    },
+    {
+      "vid": "9c_w8HU3hqc_360.0_510.0",
+      "qid": 6,
+      "query": "A woman is introducing her family",
+      "duration": 150.0,
+      "truth": [
+        [
+          100,
+          128
+        ]
+      ],
+      "ours": [
+        108.0,
+        150.0
+      ],
+      "clip": [
+        8.0,
+        16.0
+      ],
+      "iou_ours": 0.4,
+      "iou_clip": 0.0
+    },
+    {
+      "vid": "RFpRIq4aZoo_60.0_210.0",
+      "qid": 611,
+      "query": "A woman walks around an empty restaurant and talks to the waitress about it.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          120,
+          150
+        ]
+      ],
+      "ours": [
+        124.0,
+        148.0
+      ],
+      "clip": [
+        118.0,
+        150.0
+      ],
+      "iou_ours": 0.8,
+      "iou_clip": 0.9375
+    },
+    {
+      "vid": "--d84Ars5ng_60.0_210.0",
+      "qid": 7,
+      "query": "Two women are hanging out in a restaurant together.",
+      "duration": 150.0,
+      "truth": [
+        [
+          70,
+          94
+        ],
+        [
+          104,
+          112
+        ]
+      ],
+      "ours": [
+        134.0,
+        150.0
+      ],
+      "clip": [
+        130.0,
+        150.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_09.png",
+      "category": "Failure (both miss)"
+    },
+    {
+      "vid": "gC-_Iw3DwLA_660.0_810.0",
+      "qid": 8973,
+      "query": "Woman leaves the frame to drink in a kid.",
+      "duration": 150.0,
+      "truth": [
+        [
+          136,
+          150
+        ]
+      ],
+      "ours": [
+        140.0,
+        150.0
+      ],
+      "clip": [
+        138.0,
+        150.0
+      ],
+      "iou_ours": 0.7142857142857143,
+      "iou_clip": 0.8571428571428571
+    },
+    {
+      "vid": "yoq80syzW0A_210.0_360.0",
+      "qid": 9169,
+      "query": "An old carpenter takes care of his bedridden mother as they try to recover from the Camp Fire in California",
+      "duration": 150.0,
+      "truth": [
+        [
+          80,
+          150
+        ]
+      ],
+      "ours": [
+        54.0,
+        134.0
+      ],
+      "clip": [
+        96.0,
+        108.0
+      ],
+      "iou_ours": 0.5625,
+      "iou_clip": 0.17142857142857143,
+      "figure": "figures/qual_05.png",
+      "category": "Our model beats CLIP"
+    },
+    {
+      "vid": "bkUDQJJK2wk_510.0_660.0",
+      "qid": 8975,
+      "query": "Man and woman walk along the beach at dusk.",
+      "duration": 150.0,
+      "truth": [
+        [
+          90,
+          130
+        ]
+      ],
+      "ours": [
+        88.0,
+        128.0
+      ],
+      "clip": [
+        88.0,
+        128.0
+      ],
+      "iou_ours": 0.9047619047619048,
+      "iou_clip": 0.9047619047619048
+    },
+    {
+      "vid": "MwlMQov_K3Q_60.0_210.0",
+      "qid": 13,
+      "query": "A blonde woman in a pinkish robe is holding up a pink box",
+      "duration": 150.0,
+      "truth": [
+        [
+          0,
+          30
+        ]
+      ],
+      "ours": [
+        0.0,
+        74.0
+      ],
+      "clip": [
+        0.0,
+        62.0
+      ],
+      "iou_ours": 0.40540540540540543,
+      "iou_clip": 0.4838709677419355
+    },
+    {
+      "vid": "v7VF55cyDUc_60.0_210.0",
+      "qid": 9519,
+      "query": "A man in blue is walking in front of what appears to be a huge temple complex surrounded by a white wall.",
+      "duration": 150.0,
+      "truth": [
+        [
+          60,
+          74
+        ]
+      ],
+      "ours": [
+        38.0,
+        70.0
+      ],
+      "clip": [
+        38.0,
+        74.0
+      ],
+      "iou_ours": 0.2777777777777778,
+      "iou_clip": 0.3888888888888889
+    },
+    {
+      "vid": "fDjq3fjQG4U_360.0_510.0",
+      "qid": 15,
+      "query": "Woman points to different foods on the counter.",
+      "duration": 150.024875,
+      "truth": [
+        [
+          38,
+          96
+        ]
+      ],
+      "ours": [
+        28.0,
+        94.0
+      ],
+      "clip": [
+        30.0,
+        96.0
+      ],
+      "iou_ours": 0.8235294117647058,
+      "iou_clip": 0.8787878787878788
+    },
+    {
+      "vid": "VoiahGMczYQ_60.0_210.0",
+      "qid": 9170,
+      "query": "Waters are rushing causing a waterfall and a mudslide near some homes.",
+      "duration": 150.0,
+      "truth": [
+        [
+          0,
+          12
+        ],
+        [
+          14,
+          40
+        ]
+      ],
+      "ours": [
+        0.0,
+        64.0
+      ],
+      "clip": [
+        0.0,
+        42.0
+      ],
+      "iou_ours": 0.40625,
+      "iou_clip": 0.6190476190476191,
+      "figure": "figures/qual_07.png",
+      "category": "CLIP beats our model"
+    },
+    {
+      "vid": "gPHzl9NTZFE_510.0_660.0",
+      "qid": 6892,
+      "query": "Man walks onto a motorcycle then drives away.",
+      "duration": 150.0,
+      "truth": [
+        [
+          84,
+          110
+        ]
+      ],
+      "ours": [
+        84.0,
+        108.0
+      ],
+      "clip": [
+        76.0,
+        110.0
+      ],
+      "iou_ours": 0.9230769230769231,
+      "iou_clip": 0.7647058823529411
+    },
+    {
+      "vid": "mYDQslEc6Xk_210.0_360.0",
+      "qid": 627,
+      "query": "Woman looks at a map to get directions.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          72,
+          86
+        ]
+      ],
+      "ours": [
+        70.0,
+        84.0
+      ],
+      "clip": [
+        70.0,
+        84.0
+      ],
+      "iou_ours": 0.75,
+      "iou_clip": 0.75
+    },
+    {
+      "vid": "p_ZXqV5nCu8_210.0_360.0",
+      "qid": 19,
+      "query": "Vlogger is playing first person shooters.",
+      "duration": 150.0,
+      "truth": [
+        [
+          0,
+          6
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          20,
+          22
+        ],
+        [
+          28,
+          30
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          44,
+          46
+        ],
+        [
+          60,
+          66
+        ],
+        [
+          70,
+          72
+        ],
+        [
+          74,
+          76
+        ],
+        [
+          116,
+          122
+        ],
+        [
+          136,
+          144
+        ]
+      ],
+      "ours": [
+        58.0,
+        96.0
+      ],
+      "clip": [
+        68.0,
+        94.0
+      ],
+      "iou_ours": 0.15789473684210525,
+      "iou_clip": 0.07692307692307693
+    },
+    {
+      "vid": "lUC-SVEn1ZM_60.0_210.0",
+      "qid": 628,
+      "query": "Man and woman have a conversation next to a bridge.",
+      "duration": 150.0,
+      "truth": [
+        [
+          118,
+          124
+        ],
+        [
+          128,
+          150
+        ]
+      ],
+      "ours": [
+        118.0,
+        150.0
+      ],
+      "clip": [
+        100.0,
+        150.0
+      ],
+      "iou_ours": 0.6875,
+      "iou_clip": 0.44
+    },
+    {
+      "vid": "S3Z9shXOBCI_510.0_660.0",
+      "qid": 8978,
+      "query": "People pose for photos in a landmark.",
+      "duration": 150.0,
+      "truth": [
+        [
+          60,
+          78
+        ],
+        [
+          80,
+          84
+        ],
+        [
+          104,
+          108
+        ],
+        [
+          122,
+          136
+        ]
+      ],
+      "ours": [
+        114.0,
+        134.0
+      ],
+      "clip": [
+        102.0,
+        130.0
+      ],
+      "iou_ours": 0.5454545454545454,
+      "iou_clip": 0.23529411764705882
+    },
+    {
+      "vid": "hTut-vuUzI0_510.0_660.0",
+      "qid": 6893,
+      "query": "Mother and son hold and play with a paper airplane",
+      "duration": 150.016533,
+      "truth": [
+        [
+          2,
+          22
+        ],
+        [
+          36,
+          56
+        ]
+      ],
+      "ours": [
+        70.0,
+        146.0
+      ],
+      "clip": [
+        38.0,
+        50.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.6,
+      "figure": "figures/qual_06.png",
+      "category": "CLIP beats our model"
+    },
+    {
+      "vid": "1Fok69yafi4_60.0_210.0",
+      "qid": 9521,
+      "query": "A rocket is taking off in New Zealand.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          74,
+          88
+        ]
+      ],
+      "ours": [
+        72.0,
+        92.0
+      ],
+      "clip": [
+        70.0,
+        92.0
+      ],
+      "iou_ours": 0.7,
+      "iou_clip": 0.6363636363636364
+    },
+    {
+      "vid": "ST8eqW-12qc_210.0_360.0",
+      "qid": 629,
+      "query": "Woman talks on a couch while a video of a plane window plays on the right.",
+      "duration": 150.0,
+      "truth": [
+        [
+          108,
+          112
+        ],
+        [
+          116,
+          120
+        ],
+        [
+          128,
+          150
+        ]
+      ],
+      "ours": [
+        104.0,
+        114.0
+      ],
+      "clip": [
+        104.0,
+        136.0
+      ],
+      "iou_ours": 0.4,
+      "iou_clip": 0.17391304347826086
+    },
+    {
+      "vid": "8hB_Av9Exoc_210.0_360.0",
+      "qid": 630,
+      "query": "People are watching a woman in blue gather well water.",
+      "duration": 150.024875,
+      "truth": [
+        [
+          90,
+          114
+        ]
+      ],
+      "ours": [
+        80.0,
+        126.0
+      ],
+      "clip": [
+        84.0,
+        118.0
+      ],
+      "iou_ours": 0.5217391304347826,
+      "iou_clip": 0.7058823529411765
+    },
+    {
+      "vid": "o1mwYCzwt4s_360.0_510.0",
+      "qid": 631,
+      "query": "Woman is walking down the street in a red top.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          40,
+          74
+        ]
+      ],
+      "ours": [
+        34.0,
+        74.0
+      ],
+      "clip": [
+        34.0,
+        78.0
+      ],
+      "iou_ours": 0.85,
+      "iou_clip": 0.7727272727272727
+    },
+    {
+      "vid": "bRWIqrmiTN0_60.0_210.0",
+      "qid": 9523,
+      "query": "Bald woman in floral dress answers her interview questions forcefully.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          6,
+          10
+        ],
+        [
+          16,
+          24
+        ],
+        [
+          32,
+          36
+        ]
+      ],
+      "ours": [
+        14.0,
+        28.0
+      ],
+      "clip": [
+        4.0,
+        28.0
+      ],
+      "iou_ours": 0.5714285714285714,
+      "iou_clip": 0.3333333333333333
+    },
+    {
+      "vid": "MC6y7jwenlE_60.0_210.0",
+      "qid": 22,
+      "query": "Man is talking to his friend wearing a y'all sweatshirt.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          64,
+          82
+        ]
+      ],
+      "ours": [
+        132.0,
+        150.016533
+      ],
+      "clip": [
+        26.0,
+        82.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.32142857142857145
+    },
+    {
+      "vid": "XSi9PFacbgA_210.0_360.0",
+      "qid": 632,
+      "query": "Hand picks the portions of his food for the plate.",
+      "duration": 150.0,
+      "truth": [
+        [
+          16,
+          42
+        ]
+      ],
+      "ours": [
+        120.0,
+        150.0
+      ],
+      "clip": [
+        92.0,
+        108.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_10.png",
+      "category": "Failure (both miss)"
+    },
+    {
+      "vid": "5ghA4Xd_AoM_60.0_210.0",
+      "qid": 28,
+      "query": "Women give her review on fasting",
+      "duration": 150.0,
+      "truth": [
+        [
+          0,
+          150
+        ]
+      ],
+      "ours": [
+        52.0,
+        104.0
+      ],
+      "clip": [
+        24.0,
+        32.0
+      ],
+      "iou_ours": 0.3466666666666667,
+      "iou_clip": 0.05333333333333334
+    },
+    {
+      "vid": "d62kVO3jwuU_510.0_660.0",
+      "qid": 6895,
+      "query": "Girl has multicolored hair sitting next to her dad.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          0,
+          150
+        ]
+      ],
+      "ours": [
+        118.0,
+        148.0
+      ],
+      "clip": [
+        68.0,
+        94.0
+      ],
+      "iou_ours": 0.2,
+      "iou_clip": 0.17333333333333334
+    },
+    {
+      "vid": "wkk2b1RYEKU_660.0_810.0",
+      "qid": 8980,
+      "query": "Man holds up his fingers like he's counting during a snowstorm.",
+      "duration": 150.0,
+      "truth": [
+        [
+          82,
+          104
+        ]
+      ],
+      "ours": [
+        98.0,
+        150.0
+      ],
+      "clip": [
+        94.0,
+        104.0
+      ],
+      "iou_ours": 0.08823529411764706,
+      "iou_clip": 0.45454545454545453
+    },
+    {
+      "vid": "M4WdJpWG21U_210.0_360.0",
+      "qid": 9174,
+      "query": "A man is presenting the weather.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          0,
+          28
+        ]
+      ],
+      "ours": [
+        0.0,
+        28.0
+      ],
+      "clip": [
+        0.0,
+        30.0
+      ],
+      "iou_ours": 1.0,
+      "iou_clip": 0.9333333333333333,
+      "figure": "figures/qual_02.png",
+      "category": "Success (both methods find it)"
+    },
+    {
+      "vid": "rbPeZ0PFdkk_60.0_210.0",
+      "qid": 639,
+      "query": "A woman holding a baby girl on during a Disney ride",
+      "duration": 150.016533,
+      "truth": [
+        [
+          82,
+          122
+        ]
+      ],
+      "ours": [
+        82.0,
+        122.0
+      ],
+      "clip": [
+        82.0,
+        122.0
+      ],
+      "iou_ours": 1.0,
+      "iou_clip": 1.0,
+      "figure": "figures/qual_03.png",
+      "category": "Success (both methods find it)"
+    },
+    {
+      "vid": "yXR17NNJgdU_60.0_210.0",
+      "qid": 640,
+      "query": "Woman in red top monologues with with white pillows on the couch behind her.",
+      "duration": 150.0,
+      "truth": [
+        [
+          82,
+          90
+        ],
+        [
+          94,
+          150
+        ]
+      ],
+      "ours": [
+        94.0,
+        142.0
+      ],
+      "clip": [
+        94.0,
+        142.0
+      ],
+      "iou_ours": 0.8571428571428571,
+      "iou_clip": 0.8571428571428571
+    },
+    {
+      "vid": "46LRdf1D2iw_60.0_210.0",
+      "qid": 31,
+      "query": "A skyline is shown from the water.",
+      "duration": 150.0,
+      "truth": [
+        [
+          80,
+          106
+        ]
+      ],
+      "ours": [
+        40.0,
+        106.0
+      ],
+      "clip": [
+        48.0,
+        106.0
+      ],
+      "iou_ours": 0.3939393939393939,
+      "iou_clip": 0.4482758620689655
+    },
+    {
+      "vid": "0oUU-4oBwrY_360.0_510.0",
+      "qid": 643,
+      "query": "a woman showing her outfit to the camera and then her friend does the same",
+      "duration": 150.016533,
+      "truth": [
+        [
+          66,
+          94
+        ]
+      ],
+      "ours": [
+        52.0,
+        96.0
+      ],
+      "clip": [
+        70.0,
+        96.0
+      ],
+      "iou_ours": 0.6363636363636364,
+      "iou_clip": 0.8
+    },
+    {
+      "vid": "rbPeZ0PFdkk_360.0_510.0",
+      "qid": 644,
+      "query": "Baby is drinking juice in a stroller.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          78,
+          114
+        ]
+      ],
+      "ours": [
+        78.0,
+        112.0
+      ],
+      "clip": [
+        76.0,
+        114.0
+      ],
+      "iou_ours": 0.9444444444444444,
+      "iou_clip": 0.9473684210526315
+    },
+    {
+      "vid": "a1q_1DJDUak_510.0_660.0",
+      "qid": 8986,
+      "query": "Woman in black dress rides in a gondola alone.",
+      "duration": 150.0,
+      "truth": [
+        [
+          0,
+          18
+        ]
+      ],
+      "ours": [
+        0.0,
+        56.0
+      ],
+      "clip": [
+        54.0,
+        68.0
+      ],
+      "iou_ours": 0.32142857142857145,
+      "iou_clip": 0.0
+    },
+    {
+      "vid": "ljwOZYa_OOE_60.0_210.0",
+      "qid": 647,
+      "query": "Woman makes her bed alone.",
+      "duration": 150.024875,
+      "truth": [
+        [
+          62,
+          76
+        ]
+      ],
+      "ours": [
+        36.0,
+        104.0
+      ],
+      "clip": [
+        36.0,
+        80.0
+      ],
+      "iou_ours": 0.20588235294117646,
+      "iou_clip": 0.3181818181818182
+    },
+    {
+      "vid": "TUq8vM0pRO8_60.0_210.0",
+      "qid": 34,
+      "query": "A man in a blue sleeveless shirt  is showing his pool area and gesturing.",
+      "duration": 150.016683,
+      "truth": [
+        [
+          134,
+          150
+        ]
+      ],
+      "ours": [
+        134.0,
+        150.016683
+      ],
+      "clip": [
+        134.0,
+        150.016683
+      ],
+      "iou_ours": 0.9989583985647964,
+      "iou_clip": 0.9989583985647964
+    },
+    {
+      "vid": "4mAgjyS9VI0_510.0_660.0",
+      "qid": 8988,
+      "query": "two teens retrieve a cupcake two teens retrieve a cupcake from a vending machinefrom a vending machine",
+      "duration": 150.024875,
+      "truth": [
+        [
+          98,
+          126
+        ],
+        [
+          128,
+          150
+        ]
+      ],
+      "ours": [
+        18.0,
+        78.0
+      ],
+      "clip": [
+        8.0,
+        58.0
+      ],
+      "iou_ours": 0.0,
+      "iou_clip": 0.0
+    },
+    {
+      "vid": "LRLAgQZIe6w_660.0_810.0",
+      "qid": 6901,
+      "query": "Adidas shoes are lines up.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          52,
+          68
+        ]
+      ],
+      "ours": [
+        52.0,
+        78.0
+      ],
+      "clip": [
+        52.0,
+        78.0
+      ],
+      "iou_ours": 0.6153846153846154,
+      "iou_clip": 0.6153846153846154
+    },
+    {
+      "vid": "UflHIC3rm9o_210.0_360.0",
+      "qid": 650,
+      "query": "A young woman inside a locker room talking to the camera",
+      "duration": 150.0,
+      "truth": [
+        [
+          44,
+          66
+        ]
+      ],
+      "ours": [
+        44.0,
+        64.0
+      ],
+      "clip": [
+        42.0,
+        64.0
+      ],
+      "iou_ours": 0.9090909090909091,
+      "iou_clip": 0.8333333333333334
+    },
+    {
+      "vid": "CnmEkGPQvPo_510.0_660.0",
+      "qid": 8989,
+      "query": "Woman in striped shirt paces around a green room.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          54,
+          110
+        ]
+      ],
+      "ours": [
+        52.0,
+        112.0
+      ],
+      "clip": [
+        16.0,
+        40.0
+      ],
+      "iou_ours": 0.9333333333333333,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_04.png",
+      "category": "Our model beats CLIP"
+    },
+    {
+      "vid": "zTjnQ0XlAc4_60.0_210.0",
+      "qid": 651,
+      "query": "The video shows sights and attractions around Marseille.",
+      "duration": 150.0,
+      "truth": [
+        [
+          14,
+          106
+        ]
+      ],
+      "ours": [
+        14.0,
+        62.0
+      ],
+      "clip": [
+        14.0,
+        54.0
+      ],
+      "iou_ours": 0.5217391304347826,
+      "iou_clip": 0.43478260869565216
+    },
+    {
+      "vid": "H7ZpwuEtPi8_210.0_360.0",
+      "qid": 9525,
+      "query": "Workers with orange vests on are gathered outside near a mining operation and in a building",
+      "duration": 150.016533,
+      "truth": [
+        [
+          68,
+          72
+        ],
+        [
+          78,
+          88
+        ]
+      ],
+      "ours": [
+        32.0,
+        88.0
+      ],
+      "clip": [
+        0.0,
+        88.0
+      ],
+      "iou_ours": 0.17857142857142858,
+      "iou_clip": 0.11363636363636363
+    },
+    {
+      "vid": "XFbP0Cgzzhg_60.0_210.0",
+      "qid": 9526,
+      "query": "Slides describe the USA gymnastics scandal headlines.",
+      "duration": 150.016533,
+      "truth": [
+        [
+          110,
+          134
+        ]
+      ],
+      "ours": [
+        110.0,
+        142.0
+      ],
+      "clip": [
+        110.0,
+        142.0
+      ],
+      "iou_ours": 0.75,
+      "iou_clip": 0.75
+    }
+  ]
+}

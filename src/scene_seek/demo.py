@@ -3,16 +3,19 @@ import argparse
 import json
 import mimetypes
 import re
+import shutil
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlsplit
 
 import torch
-from .io import ROOT, read
-from .models import RelevanceModel
+from .io import ROOT, read, sha
+from .models import RelevanceModel, ResidualRelevanceModel
 from .encoding import Encoder, encode_video, aggregate_segments
-from .decoding import decode
+from .decoding import decode, decode_excess
+
+DECODERS = {'excess': 'Excess-mass intervals', 'threshold': 'Threshold & merge', 'fixed': 'Fixed windows'}
 
 
 class Demo:
@@ -25,15 +28,45 @@ class Demo:
             if path.is_relative_to((ROOT / 'data/videos').resolve()) and path.is_file():
                 self.videos[row['vid']] = path
         self.features = {}
-        self.models = {}
         self.encoder = None
-        for kind in ('tcn', 'mlp'):
-            state = torch.load(ROOT / f'checkpoints/{kind}.pt', map_location='cpu', weights_only=True)
-            c = state['config']
+        # Final v2 model and decoder settings, chosen on the select split by
+        # scripts/select_demo_model.py and shipped in assets/demo_v2 (about 1.3 MB).
+        spec_path = ROOT / 'assets/demo_v2/demo_model.json'
+        if not spec_path.exists():
+            raise RuntimeError('assets/demo_v2/demo_model.json is missing; restore it from the repository '
+                               'or run scripts/select_demo_model.py.')
+        self.spec = read(spec_path)
+        self.window = self.spec['window']
+        self.models = {}
+        self.notes = []
+        final_path = ROOT / self.spec['final']['checkpoint']
+        if final_path.exists() and sha(final_path) == self.spec['final']['sha256']:
+            state = torch.load(final_path, map_location='cpu', weights_only=True)
+            final = ResidualRelevanceModel(**state['model_config']).eval()
+            final.load_state_dict(state['model'])
+            self.models['final'] = final
+        else:
+            self.notes.append(f"Our model is unavailable ({self.spec['final']['checkpoint']} is missing or does not "
+                              'match its recorded checksum); showing CLIP and the old model only.')
+        # The status-report temporal model, shown for contrast when its checkpoint exists.
+        old = ROOT / self.spec['old_tcn']['checkpoint']
+        if old.exists():
+            st = torch.load(old, map_location='cpu', weights_only=True)
+            c = st['config']
             model = RelevanceModel(c['kind'], c['width'], c['depth'], c['dropout']).eval()
-            model.load_state_dict(state['model'])
-            self.models[kind] = model
-            self.window = state['window']
+            model.load_state_dict(st['model'])
+            self.models['old_tcn'] = model
+        if not (shutil.which('ffmpeg') and shutil.which('ffprobe')):
+            try:  # optional fallback: bundled binaries, if the static-ffmpeg package is installed
+                import static_ffmpeg
+                static_ffmpeg.add_paths()
+            except ImportError:
+                pass
+            if not shutil.which('ffprobe'):
+                self.notes.append('FFmpeg is not on PATH, so videos without cached features cannot be indexed. '
+                                  'Install FFmpeg (see README.md).')
+        for note in self.notes:
+            print('Warning:', note, flush=True)
 
     def catalog(self):
         return [{'vid': vid, 'video': f'/video/{vid}', 'name': path.name}
@@ -56,9 +89,9 @@ class Demo:
         if not isinstance(query, str) or not query.strip() or len(query) > 500:
             raise ValueError('Enter a description between 1 and 500 characters.')
         query = query.strip()
-        decoder = body.get('decoder', 'threshold')
-        if decoder not in ('threshold', 'fixed'):
-            raise ValueError('Choose threshold or fixed-window decoding.')
+        decoder = body.get('decoder', 'excess')
+        if decoder not in DECODERS:
+            raise ValueError('Choose excess-mass, threshold or fixed-window decoding.')
         with self.lock, torch.inference_mode():
             start = time.perf_counter()
             if self.encoder is None:
@@ -66,13 +99,27 @@ class Demo:
             v, edges, duration = self.video_features(vid)
             q = torch.from_numpy(self.encoder.text([query]))
             mask = torch.ones(v.shape[:2], dtype=torch.bool)
+            methods = [('clip', 'Frozen CLIP similarity', self.spec['clip'])]
+            if 'final' in self.models:
+                methods.insert(0, ('final', 'Our model (context-free, CLIP-only)', self.spec['final']))
+            if 'old_tcn' in self.models:
+                methods.append(('old_tcn', 'Status-report temporal model (decoder settings not tuned for it)',
+                                self.spec['old_tcn']))
             results = []
-            for kind, label in [('tcn', 'Temporal model'), ('mlp', 'Context-free model'), ('clip', 'CLIP similarity')]:
-                scores = (v[0] @ q[0]).numpy() if kind == 'clip' else self.models[kind](v, q, mask).sigmoid()[0].numpy()
-                selected_decoder = 'fixed' if kind == 'clip' else decoder
-                pred = decode(scores, edges, selected_decoder, self.window)
-                results.append({'id': kind, 'label': label, 'decoder': selected_decoder, 'predictions': pred})
-            return {'vid': vid, 'query': query, 'duration': duration, 'results': results,
+            for kind, label, cfg in methods:
+                if kind == 'clip':
+                    scores = (v[0] @ q[0]).numpy()
+                else:
+                    scores = self.models[kind](v, q, mask).sigmoid()[0].numpy()
+                if decoder == 'excess':
+                    pred = decode_excess(scores, edges, k=cfg['k'])
+                else:
+                    pred = decode(scores, edges, decoder, cfg.get('window', self.window), cfg['threshold'])
+                results.append({'id': kind, 'label': label, 'decoder': decoder, 'decoder_label': DECODERS[decoder],
+                                'window': cfg.get('window', self.window), 'settings_source': cfg.get('settings_source', ''),
+                                'predictions': pred, 'scores': [round(float(x), 4) for x in scores]})
+            return {'vid': vid, 'query': query, 'duration': duration, 'results': results, 'window': self.window,
+                    'notes': self.notes,
                     'elapsed_seconds': time.perf_counter() - start}
 
 
