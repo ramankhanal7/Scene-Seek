@@ -1,0 +1,137 @@
+{
+  "about": "Pilot (status report) models: 64 train / 20 validation / 21 test queries.",
+  "window": 14.0,
+  "validation_bce": {
+    "constant_predictor": 0.5897987484931946,
+    "train_positive_rate": 0.3102083206176758,
+    "mlp_checkpoint": 0.592098069190979,
+    "tcn_checkpoint": 0.5900938034057617
+  },
+  "test": {
+    "clip": {
+      "queries": 21,
+      "mean_score_std_within_video": 0.034052640199661255,
+      "mean_score": 0.2475855052471161,
+      "top1_touches_video_boundary": 0.09523809523809523,
+      "ground_truth_touches_boundary": 0.2857142857142857,
+      "R1@0.5_true_query": 47.61904761904762,
+      "R1@0.5_wrong_query": 14.285714285714286,
+      "R1@0.5_zero_query": 9.523809523809524,
+      "R1@0.5_shuffled_segments": 47.61904761904762,
+      "top1_changes_with_wrong_query": 0.8571428571428571,
+      "score_corr_true_vs_wrong_query": 0.052817830707306515
+    },
+    "mlp": {
+      "queries": 21,
+      "mean_score_std_within_video": 0.008408350870013237,
+      "mean_score": 0.30351924896240234,
+      "top1_touches_video_boundary": 0.09523809523809523,
+      "ground_truth_touches_boundary": 0.2857142857142857,
+      "R1@0.5_true_query": 9.523809523809524,
+      "R1@0.5_wrong_query": 9.523809523809524,
+      "R1@0.5_zero_query": 9.523809523809524,
+      "R1@0.5_shuffled_segments": 9.523809523809524,
+      "top1_changes_with_wrong_query": 0.0,
+      "score_corr_true_vs_wrong_query": 0.9999827892381338
+    },
+    "tcn": {
+      "queries": 21,
+      "mean_score_std_within_video": 0.01037219911813736,
+      "mean_score": 0.30602651834487915,
+      "top1_touches_video_boundary": 0.8095238095238095,
+      "ground_truth_touches_boundary": 0.2857142857142857,
+      "R1@0.5_true_query": 14.285714285714286,
+      "R1@0.5_wrong_query": 9.523809523809524,
+      "R1@0.5_zero_query": 14.285714285714286,
+      "R1@0.5_shuffled_segments": 9.523809523809524,
+      "top1_changes_with_wrong_query": 0.047619047619047616,
+      "score_corr_true_vs_wrong_query": 0.9994362858260709
+    },
+    "tcn_retrained_zeros_padding": {
+      "queries": 21,
+      "mean_score_std_within_video": 0.01037219911813736,
+      "mean_score": 0.30602651834487915,
+      "top1_touches_video_boundary": 0.8095238095238095,
+      "ground_truth_touches_boundary": 0.2857142857142857,
+      "R1@0.5_true_query": 14.285714285714286,
+      "R1@0.5_wrong_query": 9.523809523809524,
+      "R1@0.5_zero_query": 14.285714285714286,
+      "R1@0.5_shuffled_segments": 9.523809523809524,
+      "top1_changes_with_wrong_query": 0.047619047619047616,
+      "score_corr_true_vs_wrong_query": 0.9994362858260709,
+      "best_validation_bce": 0.590093731880188
+    },
+    "tcn_retrained_replicate_padding": {
+      "queries": 21,
+      "mean_score_std_within_video": 0.005232241004705429,
+      "mean_score": 0.3063952624797821,
+      "top1_touches_video_boundary": 0.14285714285714285,
+      "ground_truth_touches_boundary": 0.2857142857142857,
+      "R1@0.5_true_query": 14.285714285714286,
+      "R1@0.5_wrong_query": 14.285714285714286,
+      "R1@0.5_zero_query": 14.285714285714286,
+      "R1@0.5_shuffled_segments": 9.523809523809524,
+      "top1_changes_with_wrong_query": 0.047619047619047616,
+      "score_corr_true_vs_wrong_query": 0.9999170008542774,
+      "best_validation_bce": 0.5897632241249084
+    }
+  },
+  "overfit_8_queries": {
+    "curve": [
+      {
+        "step": 0,
+        "bce": 0.741070568561554
+      },
+      {
+        "step": 50,
+        "bce": 0.0790758803486824
+      },
+      {
+        "step": 100,
+        "bce": 0.01052211131900549
+      },
+      {
+        "step": 150,
+        "bce": 0.0010475222952663898
+      },
+      {
+        "step": 200,
+        "bce": 0.0001453246659366414
+      },
+      {
+        "step": 250,
+        "bce": 7.087177800713107e-05
+      },
+      {
+        "step": 300,
+        "bce": 4.4218788389116526e-05
+      },
+      {
+        "step": 350,
+        "bce": 3.05785724776797e-05
+      },
+      {
+        "step": 400,
+        "bce": 2.2510455892188475e-05
+      },
+      {
+        "step": 450,
+        "bce": 1.7305888832197525e-05
+      },
+      {
+        "step": 500,
+        "bce": 1.3728402336710133e-05
+      },
+      {
+        "step": 550,
+        "bce": 1.1142469702463131e-05
+      },
+      {
+        "step": 599,
+        "bce": 9.233362106897403e-06
+      }
+    ],
+    "constant_bce": 0.6065681576728821,
+    "R1@0.5_on_memorised": 62.5
+  }
+}

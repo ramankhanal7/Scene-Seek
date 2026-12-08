@@ -1,0 +1,38 @@
+{
+  "result": {
+    "qid": 9526,
+    "vid": "XFbP0Cgzzhg_60.0_210.0",
+    "query": "Slides describe the USA gymnastics scandal headlines.",
+    "ground_truth": [
+      [
+        110,
+        134
+      ]
+    ],
+    "predictions": [
+      [
+        114.0,
+        128.0,
+        0.3635766931942531
+      ],
+      [
+        0.0,
+        14.0,
+        0.36325894934790476
+      ],
+      [
+        136.0,
+        150.0,
+        0.3631905104432787
+      ]
+    ],
+    "top1_iou": 0.5833333333333334,
+    "no_prediction": false
+  },
+  "frame_timestamps": [
+    117.5,
+    121,
+    124.5
+  ],
+  "decoder": "fixed, top-ranked 14-second window"
+}

@@ -1,0 +1,48 @@
+{
+  "scope": "Six methods with nonempty predictions; empty predictions are covered by regression tests.",
+  "status": "All aggregate metrics agree to two decimal places.",
+  "methods": {
+    "whole_video": {
+      "R1@0.5": 4.76,
+      "R1@0.7": 0.0,
+      "mAP@0.5": 4.76,
+      "mAP@0.75": 0.0,
+      "mAP@[0.5:0.95]": 1.43
+    },
+    "center_window": {
+      "R1@0.5": 4.76,
+      "R1@0.7": 0.0,
+      "mAP@0.5": 4.76,
+      "mAP@0.75": 0.0,
+      "mAP@[0.5:0.95]": 0.95
+    },
+    "random_window": {
+      "R1@0.5": 4.76,
+      "R1@0.7": 0.0,
+      "mAP@0.5": 4.76,
+      "mAP@0.75": 0.0,
+      "mAP@[0.5:0.95]": 0.95
+    },
+    "clip_fixed": {
+      "R1@0.5": 47.62,
+      "R1@0.7": 33.33,
+      "mAP@0.5": 47.62,
+      "mAP@0.75": 19.05,
+      "mAP@[0.5:0.95]": 24.76
+    },
+    "mlp_fixed": {
+      "R1@0.5": 9.52,
+      "R1@0.7": 4.76,
+      "mAP@0.5": 16.67,
+      "mAP@0.75": 1.59,
+      "mAP@[0.5:0.95]": 6.27
+    },
+    "tcn_fixed": {
+      "R1@0.5": 14.29,
+      "R1@0.7": 4.76,
+      "mAP@0.5": 17.89,
+      "mAP@0.75": 8.33,
+      "mAP@[0.5:0.95]": 9.89
+    }
+  }
+}

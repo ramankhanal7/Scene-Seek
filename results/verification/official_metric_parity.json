@@ -1,0 +1,27 @@
+{
+  "fixture_queries": 100,
+  "seed": 4701,
+  "status": "all five aggregate metrics match official evaluator to published two-decimal precision",
+  "official_results": {
+    "R1@0.5": 51.0,
+    "R1@0.7": 51.0,
+    "mAP@0.5": 35.35,
+    "mAP@0.75": 31.86,
+    "mAP@[0.5:0.95]": 32.2
+  },
+  "local_results": {
+    "queries": 100,
+    "R1@0.5": 51.0,
+    "R1@0.7": 51.0,
+    "mAP@0.5": 35.34880952380952,
+    "mAP@0.75": 31.859788359788364,
+    "mAP@[0.5:0.95]": 32.20022486772486,
+    "mean_top1_iou": 0.5468572295193234,
+    "no_prediction_queries": 0
+  },
+  "reference": "https://github.com/jayleicn/moment_detr/tree/main/standalone_eval",
+  "source_sha256": {
+    "eval.py": "679e43d8f83ca08a682dbe2e4e3f4629ddc2e6911981bcd0c0e54cf1c0cfabca",
+    "utils.py": "7cb2f9733ffb3fe22d0b4044ef7ba82679b85972a3e7e0ac88b3eee44904d637"
+  }
+}

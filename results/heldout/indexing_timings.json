@@ -1,0 +1,86 @@
+{
+  "--d84Ars5ng_60.0_210.0": {
+    "original_feature_extraction_seconds": 2.084110291209072,
+    "device": "cpu"
+  },
+  "46LRdf1D2iw_60.0_210.0": {
+    "original_feature_extraction_seconds": 2.022999290842563,
+    "device": "cpu"
+  },
+  "8hB_Av9Exoc_210.0_360.0": {
+    "original_feature_extraction_seconds": 2.1334412079304457,
+    "device": "cpu"
+  },
+  "H7ZpwuEtPi8_210.0_360.0": {
+    "original_feature_extraction_seconds": 2.0622464157640934,
+    "device": "cpu"
+  },
+  "MwlMQov_K3Q_60.0_210.0": {
+    "original_feature_extraction_seconds": 1.9931489168666303,
+    "device": "cpu"
+  },
+  "QZJJO5yAPnk_60.0_210.0": {
+    "original_feature_extraction_seconds": 2.212389125023037,
+    "device": "cpu"
+  },
+  "TUq8vM0pRO8_60.0_210.0": {
+    "original_feature_extraction_seconds": 2.09966883296147,
+    "device": "cpu"
+  },
+  "VXPyKbhNzKM_210.0_360.0": {
+    "original_feature_extraction_seconds": 2.0630881669931114,
+    "device": "cpu"
+  },
+  "VoiahGMczYQ_60.0_210.0": {
+    "original_feature_extraction_seconds": 2.068674291949719,
+    "device": "cpu"
+  },
+  "XFbP0Cgzzhg_60.0_210.0": {
+    "original_feature_extraction_seconds": 1.9807855412364006,
+    "device": "cpu"
+  },
+  "fDjq3fjQG4U_360.0_510.0": {
+    "original_feature_extraction_seconds": 2.073792750015855,
+    "device": "cpu"
+  },
+  "gC-_Iw3DwLA_660.0_810.0": {
+    "original_feature_extraction_seconds": 1.9922000002115965,
+    "device": "cpu"
+  },
+  "hTut-vuUzI0_510.0_660.0": {
+    "original_feature_extraction_seconds": 2.0958553329110146,
+    "device": "cpu"
+  },
+  "ljwOZYa_OOE_60.0_210.0": {
+    "original_feature_extraction_seconds": 2.052127707749605,
+    "device": "cpu"
+  },
+  "mYDQslEc6Xk_210.0_360.0": {
+    "original_feature_extraction_seconds": 2.153365499805659,
+    "device": "cpu"
+  },
+  "p_ZXqV5nCu8_210.0_360.0": {
+    "original_feature_extraction_seconds": 2.1837856667116284,
+    "device": "cpu"
+  },
+  "rbPeZ0PFdkk_360.0_510.0": {
+    "original_feature_extraction_seconds": 2.072619166690856,
+    "device": "cpu"
+  },
+  "rbPeZ0PFdkk_60.0_210.0": {
+    "original_feature_extraction_seconds": 2.1000446248799562,
+    "device": "cpu"
+  },
+  "wZM3Fo-ukdM_210.0_360.0": {
+    "original_feature_extraction_seconds": 2.0597705831751227,
+    "device": "cpu"
+  },
+  "yoq80syzW0A_210.0_360.0": {
+    "original_feature_extraction_seconds": 1.979172334074974,
+    "device": "cpu"
+  },
+  "zTjnQ0XlAc4_60.0_210.0": {
+    "original_feature_extraction_seconds": 2.045572250150144,
+    "device": "cpu"
+  }
+}

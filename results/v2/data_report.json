@@ -1,0 +1,32 @@
+{
+  "source": "data/official/moment_detr_features.tar.gz",
+  "val_sha256": "f668a1eaea156ec5315e14718999cea043a8cf948d3cafbd8e8d655318c3cd02",
+  "splits": {
+    "train": {
+      "queries": 6003,
+      "videos": 5902,
+      "missing_videos": 0
+    },
+    "select": {
+      "queries": 532,
+      "videos": 518,
+      "missing_videos": 0
+    },
+    "report": {
+      "queries": 683,
+      "videos": 680,
+      "missing_videos": 0
+    },
+    "final": {
+      "queries": 1550,
+      "videos": 1519,
+      "missing_videos": 0
+    }
+  },
+  "feature_parity": {
+    "videos": 103,
+    "diag_cosine": 0.9429214133799655,
+    "nearest_is_same_segment": 0.650485436893204,
+    "within_1_segment": 0.8120388349514565
+  }
+}

@@ -1,0 +1,688 @@
+[
+  {
+    "qid": 7,
+    "vid": "--d84Ars5ng_60.0_210.0",
+    "query": "Two women are hanging out in a restaurant together.",
+    "ground_truth": [
+      [
+        70,
+        94
+      ],
+      [
+        104,
+        112
+      ]
+    ],
+    "predictions": [
+      [
+        134.0,
+        148.0,
+        0.317259349993297
+      ],
+      [
+        128.0,
+        142.0,
+        0.30428546241351534
+      ],
+      [
+        68.0,
+        82.0,
+        0.29816168546676636
+      ]
+    ],
+    "top1_iou": 0.0,
+    "no_prediction": false
+  },
+  {
+    "qid": 13,
+    "vid": "MwlMQov_K3Q_60.0_210.0",
+    "query": "A blonde woman in a pinkish robe is holding up a pink box",
+    "ground_truth": [
+      [
+        0,
+        30
+      ]
+    ],
+    "predictions": [
+      [
+        44.0,
+        58.0,
+        0.3136751481464931
+      ],
+      [
+        0.0,
+        14.0,
+        0.30930228318486896
+      ],
+      [
+        6.0,
+        20.0,
+        0.30714878865650724
+      ]
+    ],
+    "top1_iou": 0.0,
+    "no_prediction": false
+  },
+  {
+    "qid": 606,
+    "vid": "VXPyKbhNzKM_210.0_360.0",
+    "query": "Man sits on a bench while a woman is talking.",
+    "ground_truth": [
+      [
+        36,
+        54
+      ]
+    ],
+    "predictions": [
+      [
+        106.0,
+        120.0,
+        0.2567883623497827
+      ],
+      [
+        112.0,
+        126.0,
+        0.24635074394089834
+      ],
+      [
+        100.0,
+        114.0,
+        0.24187999963760376
+      ]
+    ],
+    "top1_iou": 0.0,
+    "no_prediction": false
+  },
+  {
+    "qid": 19,
+    "vid": "p_ZXqV5nCu8_210.0_360.0",
+    "query": "Vlogger is playing first person shooters.",
+    "ground_truth": [
+      [
+        0,
+        6
+      ],
+      [
+        10,
+        12
+      ],
+      [
+        20,
+        22
+      ],
+      [
+        28,
+        30
+      ],
+      [
+        32,
+        34
+      ],
+      [
+        44,
+        46
+      ],
+      [
+        60,
+        66
+      ],
+      [
+        70,
+        72
+      ],
+      [
+        74,
+        76
+      ],
+      [
+        116,
+        122
+      ],
+      [
+        136,
+        144
+      ]
+    ],
+    "predictions": [
+      [
+        68.0,
+        82.0,
+        0.2843094766139984
+      ],
+      [
+        76.0,
+        90.0,
+        0.2770997328417642
+      ],
+      [
+        18.0,
+        32.0,
+        0.2761223443916866
+      ]
+    ],
+    "top1_iou": 0.14285714285714285,
+    "no_prediction": false
+  },
+  {
+    "qid": 651,
+    "vid": "zTjnQ0XlAc4_60.0_210.0",
+    "query": "The video shows sights and attractions around Marseille.",
+    "ground_truth": [
+      [
+        14,
+        106
+      ]
+    ],
+    "predictions": [
+      [
+        16.0,
+        30.0,
+        0.3632944779736655
+      ],
+      [
+        40.0,
+        54.0,
+        0.360596878187997
+      ],
+      [
+        24.0,
+        38.0,
+        0.3586233173097883
+      ]
+    ],
+    "top1_iou": 0.15217391304347827,
+    "no_prediction": false
+  },
+  {
+    "qid": 9169,
+    "vid": "yoq80syzW0A_210.0_360.0",
+    "query": "An old carpenter takes care of his bedridden mother as they try to recover from the Camp Fire in California",
+    "ground_truth": [
+      [
+        80,
+        150
+      ]
+    ],
+    "predictions": [
+      [
+        94.0,
+        108.0,
+        0.26509727963379454
+      ],
+      [
+        100.0,
+        114.0,
+        0.2483188190630504
+      ],
+      [
+        122.0,
+        136.0,
+        0.24641436977045877
+      ]
+    ],
+    "top1_iou": 0.2,
+    "no_prediction": false
+  },
+  {
+    "qid": 15,
+    "vid": "fDjq3fjQG4U_360.0_510.0",
+    "query": "Woman points to different foods on the counter.",
+    "ground_truth": [
+      [
+        38,
+        96
+      ]
+    ],
+    "predictions": [
+      [
+        82.0,
+        96.0,
+        0.2929084982190813
+      ],
+      [
+        74.0,
+        88.0,
+        0.2860815908227648
+      ],
+      [
+        48.0,
+        62.0,
+        0.28600636550358366
+      ]
+    ],
+    "top1_iou": 0.2413793103448276,
+    "no_prediction": false
+  },
+  {
+    "qid": 639,
+    "vid": "rbPeZ0PFdkk_60.0_210.0",
+    "query": "A woman holding a baby girl on during a Disney ride",
+    "ground_truth": [
+      [
+        82,
+        122
+      ]
+    ],
+    "predictions": [
+      [
+        98.0,
+        112.0,
+        0.31459515009607586
+      ],
+      [
+        108.0,
+        122.0,
+        0.3114914574793407
+      ],
+      [
+        80.0,
+        94.0,
+        0.3106087786810739
+      ]
+    ],
+    "top1_iou": 0.35,
+    "no_prediction": false
+  },
+  {
+    "qid": 605,
+    "vid": "QZJJO5yAPnk_60.0_210.0",
+    "query": "Vlogger shows the camera from different angles.",
+    "ground_truth": [
+      [
+        36,
+        60
+      ]
+    ],
+    "predictions": [
+      [
+        32.0,
+        46.0,
+        0.3124703424317496
+      ],
+      [
+        42.0,
+        56.0,
+        0.31230512261390686
+      ],
+      [
+        48.0,
+        62.0,
+        0.3065467987741743
+      ]
+    ],
+    "top1_iou": 0.35714285714285715,
+    "no_prediction": false
+  },
+  {
+    "qid": 630,
+    "vid": "8hB_Av9Exoc_210.0_360.0",
+    "query": "People are watching a woman in blue gather well water.",
+    "ground_truth": [
+      [
+        90,
+        114
+      ]
+    ],
+    "predictions": [
+      [
+        86.0,
+        100.0,
+        0.27553666063717436
+      ],
+      [
+        92.0,
+        106.0,
+        0.2669477186032704
+      ],
+      [
+        102.0,
+        116.0,
+        0.2653334460088185
+      ]
+    ],
+    "top1_iou": 0.35714285714285715,
+    "no_prediction": false
+  },
+  {
+    "qid": 644,
+    "vid": "rbPeZ0PFdkk_360.0_510.0",
+    "query": "Baby is drinking juice in a stroller.",
+    "ground_truth": [
+      [
+        78,
+        114
+      ]
+    ],
+    "predictions": [
+      [
+        94.0,
+        108.0,
+        0.310846392597471
+      ],
+      [
+        88.0,
+        102.0,
+        0.30973441685949055
+      ],
+      [
+        82.0,
+        96.0,
+        0.3088106768471854
+      ]
+    ],
+    "top1_iou": 0.3888888888888889,
+    "no_prediction": false
+  },
+  {
+    "qid": 31,
+    "vid": "46LRdf1D2iw_60.0_210.0",
+    "query": "A skyline is shown from the water.",
+    "ground_truth": [
+      [
+        80,
+        106
+      ]
+    ],
+    "predictions": [
+      [
+        88.0,
+        102.0,
+        0.2943556691919054
+      ],
+      [
+        94.0,
+        108.0,
+        0.28516856261662077
+      ],
+      [
+        82.0,
+        96.0,
+        0.28255467329706463
+      ]
+    ],
+    "top1_iou": 0.5384615384615384,
+    "no_prediction": false
+  },
+  {
+    "qid": 9170,
+    "vid": "VoiahGMczYQ_60.0_210.0",
+    "query": "Waters are rushing causing a waterfall and a mudslide near some homes.",
+    "ground_truth": [
+      [
+        0,
+        12
+      ],
+      [
+        14,
+        40
+      ]
+    ],
+    "predictions": [
+      [
+        16.0,
+        30.0,
+        0.32086127570697237
+      ],
+      [
+        22.0,
+        36.0,
+        0.31454114828790936
+      ],
+      [
+        10.0,
+        24.0,
+        0.30808156728744507
+      ]
+    ],
+    "top1_iou": 0.5384615384615384,
+    "no_prediction": false
+  },
+  {
+    "qid": 9526,
+    "vid": "XFbP0Cgzzhg_60.0_210.0",
+    "query": "Slides describe the USA gymnastics scandal headlines.",
+    "ground_truth": [
+      [
+        110,
+        134
+      ]
+    ],
+    "predictions": [
+      [
+        110.0,
+        124.0,
+        0.3583067740712847
+      ],
+      [
+        128.0,
+        142.0,
+        0.3337269723415375
+      ],
+      [
+        116.0,
+        130.0,
+        0.3294698936598642
+      ]
+    ],
+    "top1_iou": 0.5833333333333334,
+    "no_prediction": false
+  },
+  {
+    "qid": 604,
+    "vid": "wZM3Fo-ukdM_210.0_360.0",
+    "query": "Person makes food in a buffet.",
+    "ground_truth": [
+      [
+        76,
+        96
+      ]
+    ],
+    "predictions": [
+      [
+        78.0,
+        92.0,
+        0.2796556055545807
+      ],
+      [
+        84.0,
+        98.0,
+        0.27427366163049427
+      ],
+      [
+        72.0,
+        86.0,
+        0.2715764322451183
+      ]
+    ],
+    "top1_iou": 0.7,
+    "no_prediction": false
+  },
+  {
+    "qid": 6893,
+    "vid": "hTut-vuUzI0_510.0_660.0",
+    "query": "Mother and son hold and play with a paper airplane",
+    "ground_truth": [
+      [
+        2,
+        22
+      ],
+      [
+        36,
+        56
+      ]
+    ],
+    "predictions": [
+      [
+        38.0,
+        52.0,
+        0.3133935417447771
+      ],
+      [
+        4.0,
+        18.0,
+        0.3036844900676182
+      ],
+      [
+        44.0,
+        58.0,
+        0.29506853222846985
+      ]
+    ],
+    "top1_iou": 0.7,
+    "no_prediction": false
+  },
+  {
+    "qid": 9525,
+    "vid": "H7ZpwuEtPi8_210.0_360.0",
+    "query": "Workers with orange vests on are gathered outside near a mining operation and in a building",
+    "ground_truth": [
+      [
+        68,
+        72
+      ],
+      [
+        78,
+        88
+      ]
+    ],
+    "predictions": [
+      [
+        74.0,
+        88.0,
+        0.2648321901048933
+      ],
+      [
+        68.0,
+        82.0,
+        0.2552194574049541
+      ],
+      [
+        32.0,
+        46.0,
+        0.24612761182444437
+      ]
+    ],
+    "top1_iou": 0.7142857142857143,
+    "no_prediction": false
+  },
+  {
+    "qid": 627,
+    "vid": "mYDQslEc6Xk_210.0_360.0",
+    "query": "Woman looks at a map to get directions.",
+    "ground_truth": [
+      [
+        72,
+        86
+      ]
+    ],
+    "predictions": [
+      [
+        70.0,
+        84.0,
+        0.27025366042341503
+      ],
+      [
+        76.0,
+        90.0,
+        0.25029225860323223
+      ],
+      [
+        64.0,
+        78.0,
+        0.2465398439339229
+      ]
+    ],
+    "top1_iou": 0.75,
+    "no_prediction": false
+  },
+  {
+    "qid": 34,
+    "vid": "TUq8vM0pRO8_60.0_210.0",
+    "query": "A man in a blue sleeveless shirt  is showing his pool area and gesturing.",
+    "ground_truth": [
+      [
+        134,
+        150
+      ]
+    ],
+    "predictions": [
+      [
+        136.0,
+        150.0,
+        0.3068445324897766
+      ],
+      [
+        130.0,
+        144.0,
+        0.26159834436007906
+      ],
+      [
+        124.0,
+        138.0,
+        0.19574266459260667
+      ]
+    ],
+    "top1_iou": 0.875,
+    "no_prediction": false
+  },
+  {
+    "qid": 647,
+    "vid": "ljwOZYa_OOE_60.0_210.0",
+    "query": "Woman makes her bed alone.",
+    "ground_truth": [
+      [
+        62,
+        76
+      ]
+    ],
+    "predictions": [
+      [
+        62.0,
+        76.0,
+        0.34046598417418344
+      ],
+      [
+        56.0,
+        70.0,
+        0.3287754442010607
+      ],
+      [
+        68.0,
+        82.0,
+        0.3258616157940456
+      ]
+    ],
+    "top1_iou": 1.0,
+    "no_prediction": false
+  },
+  {
+    "qid": 8973,
+    "vid": "gC-_Iw3DwLA_660.0_810.0",
+    "query": "Woman leaves the frame to drink in a kid.",
+    "ground_truth": [
+      [
+        136,
+        150
+      ]
+    ],
+    "predictions": [
+      [
+        136.0,
+        150.0,
+        0.24663787867341722
+      ],
+      [
+        130.0,
+        144.0,
+        0.22961790008204325
+      ],
+      [
+        64.0,
+        78.0,
+        0.21881053703171865
+      ]
+    ],
+    "top1_iou": 1.0,
+    "no_prediction": false
+  }
+]

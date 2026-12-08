@@ -1,0 +1,108 @@
+[
+  {
+    "figure": "example_1_query_31.png",
+    "qid": 31,
+    "vid": "46LRdf1D2iw_60.0_210.0",
+    "query": "A skyline is shown from the water.",
+    "ground_truth": [
+      [
+        80,
+        106
+      ]
+    ],
+    "clip_top1": [
+      88.0,
+      102.0,
+      0.2943556691919054
+    ],
+    "temporal_top1": [
+      0.0,
+      14.0,
+      0.3157148063182831
+    ],
+    "clip_top1_iou": 0.5384615384615384,
+    "temporal_top1_iou": 0.0,
+    "captured_frames": [
+      {
+        "method": "Frozen CLIP",
+        "timestamp_seconds": 91.5
+      },
+      {
+        "method": "Frozen CLIP",
+        "timestamp_seconds": 95.0
+      },
+      {
+        "method": "Frozen CLIP",
+        "timestamp_seconds": 98.5
+      },
+      {
+        "method": "Temporal model",
+        "timestamp_seconds": 3.5
+      },
+      {
+        "method": "Temporal model",
+        "timestamp_seconds": 7.0
+      },
+      {
+        "method": "Temporal model",
+        "timestamp_seconds": 10.5
+      }
+    ],
+    "video_sha256": "a20bb117af4b81a1f2a32b86de2a99184b53debddedfe88c560ddf1cb753072a",
+    "selection": "CLIP top-1 IoU >= 0.5; temporal top-1 IoU = 0; visually reviewed video stills",
+    "decoder": "fixed; 14 seconds; top-ranked proposal only"
+  },
+  {
+    "figure": "example_2_query_647.png",
+    "qid": 647,
+    "vid": "ljwOZYa_OOE_60.0_210.0",
+    "query": "Woman makes her bed alone.",
+    "ground_truth": [
+      [
+        62,
+        76
+      ]
+    ],
+    "clip_top1": [
+      62.0,
+      76.0,
+      0.34046598417418344
+    ],
+    "temporal_top1": [
+      136.0,
+      150.0,
+      0.3046947887965611
+    ],
+    "clip_top1_iou": 1.0,
+    "temporal_top1_iou": 0.0,
+    "captured_frames": [
+      {
+        "method": "Frozen CLIP",
+        "timestamp_seconds": 65.5
+      },
+      {
+        "method": "Frozen CLIP",
+        "timestamp_seconds": 69.0
+      },
+      {
+        "method": "Frozen CLIP",
+        "timestamp_seconds": 72.5
+      },
+      {
+        "method": "Temporal model",
+        "timestamp_seconds": 139.5
+      },
+      {
+        "method": "Temporal model",
+        "timestamp_seconds": 143.0
+      },
+      {
+        "method": "Temporal model",
+        "timestamp_seconds": 146.5
+      }
+    ],
+    "video_sha256": "7cb6570022bcda5a83010385c5bc34f9e4ae4435c473e9daa65053d567876f83",
+    "selection": "CLIP top-1 IoU >= 0.5; temporal top-1 IoU = 0; visually reviewed video stills",
+    "decoder": "fixed; 14 seconds; top-ranked proposal only"
+  }
+]
