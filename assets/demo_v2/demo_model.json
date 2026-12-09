@@ -1,14 +1,14 @@
 {
   "final": {
-    "experiment": "residual_rank_context_free",
-    "seed": 19,
-    "checkpoint": "assets/demo_v2/residual_rank_context_free_s19.pt",
-    "sha256": "6c2bb4f86bda6bdf6c60270a3076003631f0ecc899d40b9ea0a996c384894f7b",
-    "description": "CLIP-only input, context-free (each 2 s segment scored without its neighbours)",
-    "select_excess_mAP": 41.42437940088316,
-    "select_excess_R1@0.5": 60.338345864661655,
-    "threshold": 0.12449712678790092,
-    "k": 0.25,
+    "experiment": "residual_bce",
+    "seed": 18,
+    "checkpoint": "assets/demo_v2/residual_bce_s18.pt",
+    "sha256": "b77023e7d92a0a98ff296a24d8a281268c955e61855ca3dde35ef0aab2b88486",
+    "description": "temporal, CLIP-only input: query-conditioned dilated convolutions over neighbouring 2 s segments (no SlowFast)",
+    "select_excess_mAP": 40.889903329752954,
+    "select_excess_R1@0.5": 60.902255639097746,
+    "threshold": 0.21374383956193926,
+    "k": 0.5,
     "settings_source": "threshold and k tuned for this checkpoint on select (milestone4_decoding.json)"
   },
   "clip": {
@@ -25,5 +25,61 @@
     "settings_source": "NOT tuned for this checkpoint: k is borrowed from the v2 pilot heads (MLP/TCN retrained on the full train split; all chose this k on select), threshold 0.5 and the fixed window are the status-report defaults"
   },
   "window": 16.0,
-  "why": "Demo has no SlowFast extractor, so the best CLIP-only checkpoint by select-split excess-mass mAP."
+  "candidates": [
+    {
+      "experiment": "residual_bce",
+      "seed": 17,
+      "select_excess_mAP": 40.53807634164777,
+      "select_excess_R1@0.5": 61.090225563909776
+    },
+    {
+      "experiment": "residual_bce",
+      "seed": 18,
+      "select_excess_mAP": 40.889903329752954,
+      "select_excess_R1@0.5": 60.902255639097746
+    },
+    {
+      "experiment": "residual_bce",
+      "seed": 19,
+      "select_excess_mAP": 39.919264928193506,
+      "select_excess_R1@0.5": 59.02255639097744
+    },
+    {
+      "experiment": "residual_rank",
+      "seed": 17,
+      "select_excess_mAP": 38.65024416199228,
+      "select_excess_R1@0.5": 59.21052631578947
+    },
+    {
+      "experiment": "residual_rank",
+      "seed": 18,
+      "select_excess_mAP": 40.05129639575128,
+      "select_excess_R1@0.5": 62.03007518796993
+    },
+    {
+      "experiment": "residual_rank",
+      "seed": 19,
+      "select_excess_mAP": 38.24399043243028,
+      "select_excess_R1@0.5": 59.3984962406015
+    },
+    {
+      "experiment": "residual_rank_no_clip_term",
+      "seed": 17,
+      "select_excess_mAP": 38.41992133110554,
+      "select_excess_R1@0.5": 61.46616541353384
+    },
+    {
+      "experiment": "residual_rank_no_clip_term",
+      "seed": 18,
+      "select_excess_mAP": 38.2724171539961,
+      "select_excess_R1@0.5": 60.150375939849624
+    },
+    {
+      "experiment": "residual_rank_no_clip_term",
+      "seed": 19,
+      "select_excess_mAP": 37.46890291204201,
+      "select_excess_R1@0.5": 59.02255639097744
+    }
+  ],
+  "why": "The demo runs the temporal design and has no SlowFast extractor: best temporal CLIP-only checkpoint by select-split excess-mass mAP (ties broken by R1@0.5)."
 }

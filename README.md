@@ -1,6 +1,6 @@
 # Scene Seek
 
-Search sample videos with a text description, compare our final model (frozen CLIP plus a learned, context-free correction) with plain CLIP and the status-report model, and play matching moments.
+Search sample videos with a text description, compare our final model (frozen CLIP plus a learned temporal correction) with plain CLIP and the status-report model, and play matching moments.
 
 Install **Python 3.12**, **Git**, and **FFmpeg** (`ffmpeg` and `ffprobe` on PATH). From the cloned repo, run:
 
@@ -15,11 +15,11 @@ First run installs dependencies and downloads 128 sample videos and the pretrain
 Later runs reuse the downloaded files. Add `--skip-install` to skip dependency installation. To train the optional status-report comparison models, run `python3.12 run.py --retrain`.
 
 The demo compares these methods:
-- **Our model:** context-free and CLIP-only; each 2 s segment is scored without its neighbours, and no SlowFast features are used.
+- **Our model (temporal, CLIP-only):** frozen CLIP similarity plus a learned correction from query-conditioned dilated convolutions over neighbouring 2 s segments. It uses CLIP features only, no SlowFast. The shipped checkpoint is `residual_bce`, seed 18: the best temporal CLIP-only model by excess-mass mAP on the select split.
 - **Frozen CLIP.**
 - **The status-report temporal model, when its local checkpoint is available.**
 
-Our model is shipped with the repository in `assets/demo_v2/` (a 1.3 MB checkpoint plus `demo_model.json` with its decoder settings), so a fresh clone needs no 8 GB feature download and no v2 training. If the shipped checkpoint is missing, the demo prints a warning and still offers CLIP and any available status-report model.
+Our model is shipped with the repository in `assets/demo_v2/` (a 1.7 MB checkpoint plus `demo_model.json` with its decoder settings), so a fresh clone needs no 8 GB feature download and no v2 training. If the shipped checkpoint is missing, the demo prints a warning and still offers CLIP and any available status-report model.
 
 Decoding:
 - The default is excess-mass intervals. Threshold-and-merge and fixed windows are also offered.

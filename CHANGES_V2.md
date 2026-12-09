@@ -92,9 +92,12 @@ Results: `results/v2/milestone4_decoding.json`; figure `decoders.png`. `scripts/
 
 ### Demo (December 8)
 
-- **The demo now runs our model.** It loads `residual_rank_context_free`, seed 19. This model is context-free and uses only CLIP features. `scripts/select_demo_model.py` chose it as the best CLIP-only checkpoint by excess-mass mAP on `select`.
-- **Why CLIP-only:** the demo has no SlowFast extractor. The decision is documented in `../Final Report Updates.md`.
-- **Shipped with the code.** The checkpoint (1.3 MB) and its decoder settings are in `assets/demo_v2/`, so a fresh clone runs without the feature download or v2 training. If the checkpoint is missing or its sha256 does not match, the demo falls back to CLIP and the old model with a warning.
+- **The demo now runs our temporal model** (updated December 9; it first shipped with the context-free variant).
+  - It loads `residual_bce`, seed 18: the temporal CLIP-residual model trained with BCE.
+  - `scripts/select_demo_model.py` chose it as the best temporal, CLIP-only checkpoint by excess-mass mAP on `select`. The candidates were `residual_bce`, `residual_rank` and `residual_rank_no_clip_term`, all seeds. The scores of every candidate are recorded in `demo_model.json`.
+  - The context-free and SlowFast variants remain ablations only.
+- **Why CLIP-only:** the demo has no SlowFast extractor. Latency, qualitative examples and the screenshots outside the repo were re-run with this model on December 9. The decision is documented in `../Final Report Updates.md`.
+- **Shipped with the code.** The checkpoint (1.7 MB) and its decoder settings are in `assets/demo_v2/`, so a fresh clone runs without the feature download or v2 training. If the checkpoint is missing or its sha256 does not match, the demo falls back to CLIP and the old model with a warning.
 - **Methods shown:** our model, frozen CLIP, and the status-report temporal model (`checkpoints/tcn.pt`, trained by the original setup).
 - **Decoders:** excess-mass (the default), threshold-and-merge, and fixed windows.
 - **Decoder settings:** for our model and CLIP they were tuned on `select`. The old model's settings are borrowed: k from the v2 pilot heads, plus its original threshold of 0.5 and 14 s window. They were not tuned for that checkpoint, and the UI says so.

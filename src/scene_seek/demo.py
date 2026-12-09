@@ -101,7 +101,7 @@ class Demo:
             mask = torch.ones(v.shape[:2], dtype=torch.bool)
             methods = [('clip', 'Frozen CLIP similarity', self.spec['clip'])]
             if 'final' in self.models:
-                methods.insert(0, ('final', 'Our model (context-free, CLIP-only)', self.spec['final']))
+                methods.insert(0, ('final', 'Our model (temporal, CLIP-only)', self.spec['final']))
             if 'old_tcn' in self.models:
                 methods.append(('old_tcn', 'Status-report temporal model (decoder settings not tuned for it)',
                                 self.spec['old_tcn']))

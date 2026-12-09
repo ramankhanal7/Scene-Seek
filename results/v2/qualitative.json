@@ -1,87 +1,111 @@
 {
   "aggregate": {
     "n_clips": 49,
-    "R1@0.5_ours": 59.183673469387756,
+    "R1@0.5_ours": 53.06122448979592,
     "R1@0.5_clip": 53.06122448979592,
-    "mean_iou_ours": 0.5486862423704609,
+    "mean_iou_ours": 0.5280021388803009,
     "mean_iou_clip": 0.5181543283378337,
-    "ours_better": 18,
-    "clip_better": 14
+    "ours_better": 17,
+    "clip_better": 17
   },
   "decoder": "excess",
-  "model": "checkpoints/v2/residual_rank_context_free_s19.pt",
+  "model": "assets/demo_v2/residual_bce_s18.pt",
   "examples": [
     {
-      "vid": "wZM3Fo-ukdM_210.0_360.0",
-      "qid": 604,
-      "query": "Person makes food in a buffet.",
-      "duration": 150.016533,
-      "truth": [
-        [
-          76,
-          96
-        ]
-      ],
-      "ours": [
-        76.0,
-        96.0
-      ],
-      "clip": [
-        76.0,
-        96.0
-      ],
-      "iou_ours": 1.0,
-      "iou_clip": 1.0,
-      "figure": "figures/qual_01.png",
-      "category": "Success (both methods find it)"
-    },
-    {
-      "vid": "M4WdJpWG21U_210.0_360.0",
-      "qid": 9174,
-      "query": "A man is presenting the weather.",
+      "vid": "62DoGcXSsN8_510.0_660.0",
+      "qid": 6888,
+      "query": "A man is creeping through the brush with camouflage on and a hood over his hat.",
       "duration": 150.016533,
       "truth": [
         [
           0,
-          28
+          30
         ]
       ],
       "ours": [
         0.0,
-        28.0
+        30.0
       ],
       "clip": [
         0.0,
-        30.0
+        50.0
       ],
       "iou_ours": 1.0,
-      "iou_clip": 0.9333333333333333,
+      "iou_clip": 0.6,
+      "figure": "figures/qual_01.png",
+      "category": "Success (both methods find it)"
+    },
+    {
+      "vid": "gC-_Iw3DwLA_660.0_810.0",
+      "qid": 8973,
+      "query": "Woman leaves the frame to drink in a kid.",
+      "duration": 150.0,
+      "truth": [
+        [
+          136,
+          150
+        ]
+      ],
+      "ours": [
+        136.0,
+        150.0
+      ],
+      "clip": [
+        138.0,
+        150.0
+      ],
+      "iou_ours": 1.0,
+      "iou_clip": 0.8571428571428571,
       "figure": "figures/qual_02.png",
       "category": "Success (both methods find it)"
     },
     {
-      "vid": "rbPeZ0PFdkk_60.0_210.0",
-      "qid": 639,
-      "query": "A woman holding a baby girl on during a Disney ride",
-      "duration": 150.016533,
+      "vid": "gPHzl9NTZFE_510.0_660.0",
+      "qid": 6892,
+      "query": "Man walks onto a motorcycle then drives away.",
+      "duration": 150.0,
       "truth": [
         [
-          82,
-          122
+          84,
+          110
         ]
       ],
       "ours": [
-        82.0,
-        122.0
+        84.0,
+        110.0
       ],
       "clip": [
-        82.0,
-        122.0
+        76.0,
+        110.0
       ],
       "iou_ours": 1.0,
-      "iou_clip": 1.0,
+      "iou_clip": 0.7647058823529411,
       "figure": "figures/qual_03.png",
       "category": "Success (both methods find it)"
+    },
+    {
+      "vid": "XSi9PFacbgA_210.0_360.0",
+      "qid": 632,
+      "query": "Hand picks the portions of his food for the plate.",
+      "duration": 150.0,
+      "truth": [
+        [
+          16,
+          42
+        ]
+      ],
+      "ours": [
+        18.0,
+        44.0
+      ],
+      "clip": [
+        92.0,
+        108.0
+      ],
+      "iou_ours": 0.8571428571428571,
+      "iou_clip": 0.0,
+      "figure": "figures/qual_04.png",
+      "category": "Our model beats CLIP"
     },
     {
       "vid": "CnmEkGPQvPo_510.0_660.0",
@@ -95,95 +119,67 @@
         ]
       ],
       "ours": [
-        52.0,
-        112.0
+        56.0,
+        102.0
       ],
       "clip": [
         16.0,
         40.0
       ],
-      "iou_ours": 0.9333333333333333,
+      "iou_ours": 0.8214285714285714,
       "iou_clip": 0.0,
-      "figure": "figures/qual_04.png",
-      "category": "Our model beats CLIP"
-    },
-    {
-      "vid": "yoq80syzW0A_210.0_360.0",
-      "qid": 9169,
-      "query": "An old carpenter takes care of his bedridden mother as they try to recover from the Camp Fire in California",
-      "duration": 150.0,
-      "truth": [
-        [
-          80,
-          150
-        ]
-      ],
-      "ours": [
-        54.0,
-        134.0
-      ],
-      "clip": [
-        96.0,
-        108.0
-      ],
-      "iou_ours": 0.5625,
-      "iou_clip": 0.17142857142857143,
       "figure": "figures/qual_05.png",
       "category": "Our model beats CLIP"
     },
     {
-      "vid": "hTut-vuUzI0_510.0_660.0",
-      "qid": 6893,
-      "query": "Mother and son hold and play with a paper airplane",
+      "vid": "RFpRIq4aZoo_60.0_210.0",
+      "qid": 611,
+      "query": "A woman walks around an empty restaurant and talks to the waitress about it.",
       "duration": 150.016533,
       "truth": [
         [
-          2,
-          22
-        ],
-        [
-          36,
-          56
+          120,
+          150
         ]
       ],
       "ours": [
-        70.0,
-        146.0
+        0.0,
+        38.0
       ],
       "clip": [
-        38.0,
-        50.0
+        118.0,
+        150.0
       ],
       "iou_ours": 0.0,
-      "iou_clip": 0.6,
+      "iou_clip": 0.9375,
       "figure": "figures/qual_06.png",
       "category": "CLIP beats our model"
     },
     {
-      "vid": "VoiahGMczYQ_60.0_210.0",
-      "qid": 9170,
-      "query": "Waters are rushing causing a waterfall and a mudslide near some homes.",
+      "vid": "yXR17NNJgdU_60.0_210.0",
+      "qid": 640,
+      "query": "Woman in red top monologues with with white pillows on the couch behind her.",
       "duration": 150.0,
       "truth": [
         [
-          0,
-          12
+          82,
+          90
         ],
         [
-          14,
-          40
+          94,
+          150
         ]
       ],
       "ours": [
-        0.0,
-        64.0
+        26.0,
+        38.0
       ],
       "clip": [
-        0.0,
-        42.0
+        94.0,
+        142.0
       ],
-      "iou_ours": 0.40625,
-      "iou_clip": 0.6190476190476191,
+      "iou_ours": 0.0,
+      "iou_clip": 0.8571428571428571,
       "figure": "figures/qual_07.png",
       "category": "CLIP beats our model"
     },
@@ -212,27 +208,27 @@
       "category": "Failure (both miss)"
     },
     {
-      "vid": "--d84Ars5ng_60.0_210.0",
-      "qid": 7,
-      "query": "Two women are hanging out in a restaurant together.",
-      "duration": 150.0,
+      "vid": "4mAgjyS9VI0_510.0_660.0",
+      "qid": 8988,
+      "query": "two teens retrieve a cupcake two teens retrieve a cupcake from a vending machinefrom a vending machine",
+      "duration": 150.024875,
       "truth": [
         [
-          70,
-          94
+          98,
+          126
         ],
         [
-          104,
-          112
+          128,
+          150
         ]
       ],
       "ours": [
-        134.0,
-        150.0
+        20.0,
+        58.0
       ],
       "clip": [
-        130.0,
-        150.0
+        8.0,
+        58.0
       ],
       "iou_ours": 0.0,
       "iou_clip": 0.0,
@@ -240,26 +236,66 @@
       "category": "Failure (both miss)"
     },
     {
-      "vid": "XSi9PFacbgA_210.0_360.0",
-      "qid": 632,
-      "query": "Hand picks the portions of his food for the plate.",
+      "vid": "p_ZXqV5nCu8_210.0_360.0",
+      "qid": 19,
+      "query": "Vlogger is playing first person shooters.",
       "duration": 150.0,
       "truth": [
         [
-          16,
-          42
+          0,
+          6
+        ],
+        [
+          10,
+          12
+        ],
+        [
+          20,
+          22
+        ],
+        [
+          28,
+          30
+        ],
+        [
+          32,
+          34
+        ],
+        [
+          44,
+          46
+        ],
+        [
+          60,
+          66
+        ],
+        [
+          70,
+          72
+        ],
+        [
+          74,
+          76
+        ],
+        [
+          116,
+          122
+        ],
+        [
+          136,
+          144
         ]
       ],
       "ours": [
-        120.0,
-        150.0
+        68.0,
+        96.0
       ],
       "clip": [
-        92.0,
-        108.0
+        68.0,
+        94.0
       ],
-      "iou_ours": 0.0,
-      "iou_clip": 0.0,
+      "iou_ours": 0.07142857142857142,
+      "iou_clip": 0.07692307692307693,
       "figure": "figures/qual_10.png",
       "category": "Failure (both miss)"
     }
@@ -277,14 +313,14 @@
         ]
       ],
       "ours": [
-        72.0,
+        74.0,
         100.0
       ],
       "clip": [
         70.0,
         100.0
       ],
-      "iou_ours": 0.9333333333333333,
+      "iou_ours": 0.8666666666666667,
       "iou_clip": 0.875
     },
     {
@@ -299,17 +335,15 @@
         ]
       ],
       "ours": [
-        76.0,
+        78.0,
         96.0
       ],
       "clip": [
         76.0,
         96.0
       ],
-      "iou_ours": 1.0,
-      "iou_clip": 1.0,
-      "figure": "figures/qual_01.png",
-      "category": "Success (both methods find it)"
+      "iou_ours": 0.9,
+      "iou_clip": 1.0
     },
     {
       "vid": "QZJJO5yAPnk_60.0_210.0",
@@ -324,13 +358,13 @@
       ],
       "ours": [
         32.0,
-        58.0
+        60.0
       ],
       "clip": [
         30.0,
         62.0
       ],
-      "iou_ours": 0.7857142857142857,
+      "iou_ours": 0.8571428571428571,
       "iou_clip": 0.75
     },
     {
@@ -370,14 +404,16 @@
       ],
       "ours": [
         0.0,
-        50.0
+        30.0
       ],
       "clip": [
         0.0,
         50.0
       ],
-      "iou_ours": 0.6,
-      "iou_clip": 0.6
+      "iou_ours": 1.0,
+      "iou_clip": 0.6,
+      "figure": "figures/qual_01.png",
+      "category": "Success (both methods find it)"
     },
     {
       "vid": "ElEhQFjC9sI_510.0_660.0",
@@ -392,13 +428,13 @@
       ],
       "ours": [
         0.0,
-        58.0
+        52.0
       ],
       "clip": [
         8.0,
         50.0
       ],
-      "iou_ours": 0.41379310344827586,
+      "iou_ours": 0.46153846153846156,
       "iou_clip": 0.5714285714285714
     },
     {
@@ -413,14 +449,14 @@
         ]
       ],
       "ours": [
-        6.0,
+        4.0,
         46.0
       ],
       "clip": [
         4.0,
         46.0
       ],
-      "iou_ours": 0.85,
+      "iou_ours": 0.8095238095238095,
       "iou_clip": 0.8095238095238095
     },
     {
@@ -435,14 +471,14 @@
         ]
       ],
       "ours": [
-        108.0,
+        98.0,
         150.0
       ],
       "clip": [
         8.0,
         16.0
       ],
-      "iou_ours": 0.4,
+      "iou_ours": 0.5384615384615384,
       "iou_clip": 0.0
     },
     {
@@ -457,15 +493,17 @@
         ]
       ],
       "ours": [
-        124.0,
-        148.0
+        0.0,
+        38.0
       ],
       "clip": [
         118.0,
         150.0
       ],
-      "iou_ours": 0.8,
-      "iou_clip": 0.9375
+      "iou_ours": 0.0,
+      "iou_clip": 0.9375,
+      "figure": "figures/qual_06.png",
+      "category": "CLIP beats our model"
     },
     {
       "vid": "--d84Ars5ng_60.0_210.0",
@@ -483,17 +521,15 @@
         ]
       ],
       "ours": [
-        134.0,
-        150.0
+        68.0,
+        112.0
       ],
       "clip": [
         130.0,
         150.0
       ],
-      "iou_ours": 0.0,
-      "iou_clip": 0.0,
-      "figure": "figures/qual_09.png",
-      "category": "Failure (both miss)"
+      "iou_ours": 0.5454545454545454,
+      "iou_clip": 0.0
     },
     {
       "vid": "gC-_Iw3DwLA_660.0_810.0",
@@ -507,15 +543,17 @@
         ]
       ],
       "ours": [
-        140.0,
+        136.0,
         150.0
       ],
       "clip": [
         138.0,
         150.0
       ],
-      "iou_ours": 0.7142857142857143,
-      "iou_clip": 0.8571428571428571
+      "iou_ours": 1.0,
+      "iou_clip": 0.8571428571428571,
+      "figure": "figures/qual_02.png",
+      "category": "Success (both methods find it)"
     },
     {
       "vid": "yoq80syzW0A_210.0_360.0",
@@ -529,17 +567,15 @@
         ]
       ],
       "ours": [
-        54.0,
-        134.0
+        4.0,
+        24.0
       ],
       "clip": [
         96.0,
         108.0
       ],
-      "iou_ours": 0.5625,
-      "iou_clip": 0.17142857142857143,
-      "figure": "figures/qual_05.png",
-      "category": "Our model beats CLIP"
+      "iou_ours": 0.0,
+      "iou_clip": 0.17142857142857143
     },
     {
       "vid": "bkUDQJJK2wk_510.0_660.0",
@@ -576,13 +612,13 @@
       ],
       "ours": [
         0.0,
-        74.0
+        58.0
       ],
       "clip": [
         0.0,
         62.0
       ],
-      "iou_ours": 0.40540540540540543,
+      "iou_ours": 0.5172413793103449,
       "iou_clip": 0.4838709677419355
     },
     {
@@ -597,14 +633,14 @@
         ]
       ],
       "ours": [
-        38.0,
-        70.0
+        124.0,
+        150.0
       ],
       "clip": [
         38.0,
         74.0
       ],
-      "iou_ours": 0.2777777777777778,
+      "iou_ours": 0.0,
       "iou_clip": 0.3888888888888889
     },
     {
@@ -646,16 +682,14 @@
       ],
       "ours": [
         0.0,
-        64.0
+        26.0
       ],
       "clip": [
         0.0,
         42.0
       ],
-      "iou_ours": 0.40625,
-      "iou_clip": 0.6190476190476191,
-      "figure": "figures/qual_07.png",
-      "category": "CLIP beats our model"
+      "iou_ours": 0.46153846153846156,
+      "iou_clip": 0.6190476190476191
     },
     {
       "vid": "gPHzl9NTZFE_510.0_660.0",
@@ -670,14 +704,16 @@
       ],
       "ours": [
         84.0,
-        108.0
+        110.0
       ],
       "clip": [
         76.0,
         110.0
       ],
-      "iou_ours": 0.9230769230769231,
-      "iou_clip": 0.7647058823529411
+      "iou_ours": 1.0,
+      "iou_clip": 0.7647058823529411,
+      "figure": "figures/qual_03.png",
+      "category": "Success (both methods find it)"
     },
     {
       "vid": "mYDQslEc6Xk_210.0_360.0",
@@ -753,15 +789,17 @@
         ]
       ],
       "ours": [
-        58.0,
+        68.0,
         96.0
       ],
       "clip": [
         68.0,
         94.0
       ],
-      "iou_ours": 0.15789473684210525,
-      "iou_clip": 0.07692307692307693
+      "iou_ours": 0.07142857142857142,
+      "iou_clip": 0.07692307692307693,
+      "figure": "figures/qual_10.png",
+      "category": "Failure (both miss)"
     },
     {
       "vid": "lUC-SVEn1ZM_60.0_210.0",
@@ -779,14 +817,14 @@
         ]
       ],
       "ours": [
-        118.0,
+        128.0,
         150.0
       ],
       "clip": [
         100.0,
         150.0
       ],
-      "iou_ours": 0.6875,
+      "iou_ours": 1.0,
       "iou_clip": 0.44
     },
     {
@@ -813,14 +851,14 @@
         ]
       ],
       "ours": [
-        114.0,
-        134.0
+        8.0,
+        52.0
       ],
       "clip": [
         102.0,
         130.0
       ],
-      "iou_ours": 0.5454545454545454,
+      "iou_ours": 0.0,
       "iou_clip": 0.23529411764705882
     },
     {
@@ -839,7 +877,7 @@
         ]
       ],
       "ours": [
-        70.0,
+        98.0,
         146.0
       ],
       "clip": [
@@ -847,9 +885,7 @@
         50.0
       ],
       "iou_ours": 0.0,
-      "iou_clip": 0.6,
-      "figure": "figures/qual_06.png",
-      "category": "CLIP beats our model"
+      "iou_clip": 0.6
     },
     {
       "vid": "1Fok69yafi4_60.0_210.0",
@@ -893,14 +929,14 @@
         ]
       ],
       "ours": [
-        104.0,
-        114.0
+        0.0,
+        44.0
       ],
       "clip": [
         104.0,
         136.0
       ],
-      "iou_ours": 0.4,
+      "iou_ours": 0.0,
       "iou_clip": 0.17391304347826086
     },
     {
@@ -915,14 +951,14 @@
         ]
       ],
       "ours": [
-        80.0,
-        126.0
+        88.0,
+        118.0
       ],
       "clip": [
         84.0,
         118.0
       ],
-      "iou_ours": 0.5217391304347826,
+      "iou_ours": 0.8,
       "iou_clip": 0.7058823529411765
     },
     {
@@ -937,14 +973,14 @@
         ]
       ],
       "ours": [
-        34.0,
+        38.0,
         74.0
       ],
       "clip": [
         34.0,
         78.0
       ],
-      "iou_ours": 0.85,
+      "iou_ours": 0.9444444444444444,
       "iou_clip": 0.7727272727272727
     },
     {
@@ -967,14 +1003,14 @@
         ]
       ],
       "ours": [
-        14.0,
-        28.0
+        4.0,
+        34.0
       ],
       "clip": [
         4.0,
         28.0
       ],
-      "iou_ours": 0.5714285714285714,
+      "iou_ours": 0.26666666666666666,
       "iou_clip": 0.3333333333333333
     },
     {
@@ -989,14 +1025,14 @@
         ]
       ],
       "ours": [
-        132.0,
-        150.016533
+        74.0,
+        82.0
       ],
       "clip": [
         26.0,
         82.0
       ],
-      "iou_ours": 0.0,
+      "iou_ours": 0.4444444444444444,
       "iou_clip": 0.32142857142857145
     },
     {
@@ -1011,17 +1047,17 @@
         ]
       ],
       "ours": [
-        120.0,
-        150.0
+        18.0,
+        44.0
       ],
       "clip": [
         92.0,
         108.0
       ],
-      "iou_ours": 0.0,
+      "iou_ours": 0.8571428571428571,
       "iou_clip": 0.0,
-      "figure": "figures/qual_10.png",
-      "category": "Failure (both miss)"
+      "figure": "figures/qual_04.png",
+      "category": "Our model beats CLIP"
     },
     {
       "vid": "5ghA4Xd_AoM_60.0_210.0",
@@ -1035,14 +1071,14 @@
         ]
       ],
       "ours": [
-        52.0,
-        104.0
+        56.0,
+        106.0
       ],
       "clip": [
         24.0,
         32.0
       ],
-      "iou_ours": 0.3466666666666667,
+      "iou_ours": 0.3333333333333333,
       "iou_clip": 0.05333333333333334
     },
     {
@@ -1057,14 +1093,14 @@
         ]
       ],
       "ours": [
-        118.0,
-        148.0
+        28.0,
+        38.0
       ],
       "clip": [
         68.0,
         94.0
       ],
-      "iou_ours": 0.2,
+      "iou_ours": 0.06666666666666667,
       "iou_clip": 0.17333333333333334
     },
     {
@@ -1079,14 +1115,14 @@
         ]
       ],
       "ours": [
-        98.0,
+        80.0,
         150.0
       ],
       "clip": [
         94.0,
         104.0
       ],
-      "iou_ours": 0.08823529411764706,
+      "iou_ours": 0.3142857142857143,
       "iou_clip": 0.45454545454545453
     },
     {
@@ -1102,16 +1138,14 @@
       ],
       "ours": [
         0.0,
-        28.0
+        46.0
       ],
       "clip": [
         0.0,
         30.0
       ],
-      "iou_ours": 1.0,
-      "iou_clip": 0.9333333333333333,
-      "figure": "figures/qual_02.png",
-      "category": "Success (both methods find it)"
+      "iou_ours": 0.6086956521739131,
+      "iou_clip": 0.9333333333333333
     },
     {
       "vid": "rbPeZ0PFdkk_60.0_210.0",
@@ -1133,9 +1167,7 @@
         122.0
       ],
       "iou_ours": 1.0,
-      "iou_clip": 1.0,
-      "figure": "figures/qual_03.png",
-      "category": "Success (both methods find it)"
+      "iou_clip": 1.0
     },
     {
       "vid": "yXR17NNJgdU_60.0_210.0",
@@ -1153,15 +1185,17 @@
         ]
       ],
       "ours": [
-        94.0,
-        142.0
+        26.0,
+        38.0
       ],
       "clip": [
         94.0,
         142.0
       ],
-      "iou_ours": 0.8571428571428571,
-      "iou_clip": 0.8571428571428571
+      "iou_ours": 0.0,
+      "iou_clip": 0.8571428571428571,
+      "figure": "figures/qual_07.png",
+      "category": "CLIP beats our model"
     },
     {
       "vid": "46LRdf1D2iw_60.0_210.0",
@@ -1175,14 +1209,14 @@
         ]
       ],
       "ours": [
-        40.0,
+        44.0,
         106.0
       ],
       "clip": [
         48.0,
         106.0
       ],
-      "iou_ours": 0.3939393939393939,
+      "iou_ours": 0.41935483870967744,
       "iou_clip": 0.4482758620689655
     },
     {
@@ -1197,14 +1231,14 @@
         ]
       ],
       "ours": [
-        52.0,
+        70.0,
         96.0
       ],
       "clip": [
         70.0,
         96.0
       ],
-      "iou_ours": 0.6363636363636364,
+      "iou_ours": 0.8,
       "iou_clip": 0.8
     },
     {
@@ -1220,13 +1254,13 @@
       ],
       "ours": [
         78.0,
-        112.0
+        114.0
       ],
       "clip": [
         76.0,
         114.0
       ],
-      "iou_ours": 0.9444444444444444,
+      "iou_ours": 1.0,
       "iou_clip": 0.9473684210526315
     },
     {
@@ -1242,13 +1276,13 @@
       ],
       "ours": [
         0.0,
-        56.0
+        58.0
       ],
       "clip": [
         54.0,
         68.0
       ],
-      "iou_ours": 0.32142857142857145,
+      "iou_ours": 0.3103448275862069,
       "iou_clip": 0.0
     },
     {
@@ -1264,13 +1298,13 @@
       ],
       "ours": [
         36.0,
-        104.0
+        94.0
       ],
       "clip": [
         36.0,
         80.0
       ],
-      "iou_ours": 0.20588235294117646,
+      "iou_ours": 0.2413793103448276,
       "iou_clip": 0.3181818181818182
     },
     {
@@ -1311,15 +1345,17 @@
         ]
       ],
       "ours": [
-        18.0,
-        78.0
+        20.0,
+        58.0
       ],
       "clip": [
         8.0,
         58.0
       ],
       "iou_ours": 0.0,
-      "iou_clip": 0.0
+      "iou_clip": 0.0,
+      "figure": "figures/qual_09.png",
+      "category": "Failure (both miss)"
     },
     {
       "vid": "LRLAgQZIe6w_660.0_810.0",
@@ -1333,14 +1369,14 @@
         ]
       ],
       "ours": [
-        52.0,
-        78.0
+        54.0,
+        132.0
       ],
       "clip": [
         52.0,
         78.0
       ],
-      "iou_ours": 0.6153846153846154,
+      "iou_ours": 0.175,
       "iou_clip": 0.6153846153846154
     },
     {
@@ -1377,16 +1413,16 @@
         ]
       ],
       "ours": [
-        52.0,
-        112.0
+        56.0,
+        102.0
       ],
       "clip": [
         16.0,
         40.0
       ],
-      "iou_ours": 0.9333333333333333,
+      "iou_ours": 0.8214285714285714,
       "iou_clip": 0.0,
-      "figure": "figures/qual_04.png",
+      "figure": "figures/qual_05.png",
       "category": "Our model beats CLIP"
     },
     {
@@ -1402,13 +1438,13 @@
       ],
       "ours": [
         14.0,
-        62.0
+        56.0
       ],
       "clip": [
         14.0,
         54.0
       ],
-      "iou_ours": 0.5217391304347826,
+      "iou_ours": 0.45652173913043476,
       "iou_clip": 0.43478260869565216
     },
     {
@@ -1427,14 +1463,14 @@
         ]
       ],
       "ours": [
-        32.0,
+        20.0,
         88.0
       ],
       "clip": [
         0.0,
         88.0
       ],
-      "iou_ours": 0.17857142857142858,
+      "iou_ours": 0.14705882352941177,
       "iou_clip": 0.11363636363636363
     },
     {
