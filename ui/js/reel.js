@@ -1,6 +1,7 @@
 // Reel summary in the header, the bottom tray of the Search view, and the Reel view's
 // storyboard (Step 4): reorder by dragging or with Move buttons, trim with number
 // fields, remove, clear, and open a shot in Search to trim it on the timeline.
+import {downloadClip} from './exporter.js';
 import {seconds, span, time} from './format.js';
 import {reel, state} from './state.js';
 import {createTrimControls} from './trim.js';
@@ -10,10 +11,11 @@ const SVG_NS = 'http://www.w3.org/2000/svg';
 const TRAY_THUMBS = 8;
 const EXPORT_LIMIT = 300;  // seconds; the longest reel Step 6's export accepts
 const DRAG_TYPE = 'application/x-scene-seek-shot';
-const ICONS = {
+export const ICONS = {
   up: 'M8 13V3m-4 4 4-4 4 4',
   down: 'M8 3v10m-4-4 4 4 4-4',
   remove: 'm4 4 8 8m0-8-8 8',
+  download: 'M8 2.5v8m-3.5-3.5L8 10.5l3.5-3.5M3 13.5h10',
 };
 let toastTimer = 0;
 let toastTimeout = 0;
@@ -34,7 +36,7 @@ function button(className, text) {
   return node;
 }
 
-function iconButton(name, title) {
+export function iconButton(name, title) {
   const node = button('icon-button small');
   node.title = title;
   const svg = document.createElementNS(SVG_NS, 'svg');
@@ -106,6 +108,11 @@ export function focusShot(id) {
   const parts = cards.get(id);
   if (parts) parts.open.focus();
   else $('reel-title').focus();
+}
+
+// Mark the shot the preview is showing (Step 5); null clears the mark.
+export function highlightShot(id) {
+  for (const [shotId, parts] of cards) parts.li.classList.toggle('playing', shotId === id);
 }
 
 // ---- Header, tray and Reel view ------------------------------------------------------
@@ -202,13 +209,18 @@ function buildCard(id) {
   const actions = el('div', 'story-actions');
   const open = button('button small', 'Open in Search');
   open.addEventListener('click', () => openInSearch(id));
+  const download = iconButton('download', 'Download clip');
+  download.addEventListener('click', () => {
+    const shot = reel.get(id);
+    if (shot) downloadClip(shot, download);
+  });
   const up = iconButton('up', 'Move up');
   up.addEventListener('click', () => moveBy(id, -1));
   const down = iconButton('down', 'Move down');
   down.addEventListener('click', () => moveBy(id, 1));
   const remove = iconButton('remove', 'Remove');
   remove.addEventListener('click', () => removeShot(id));
-  actions.append(open, up, down, remove);
+  actions.append(open, download, up, down, remove);
   li.append(grip, index, thumb, body, actions);
 
   grip.addEventListener('dragstart', event => {
@@ -225,7 +237,7 @@ function buildCard(id) {
     li.classList.remove('dragging');
     clearDropLine();
   });
-  return {li, index, thumb, name, when, weak, query, trim, open, up, down, remove};
+  return {li, index, thumb, name, when, weak, query, trim, open, download, up, down, remove};
 }
 
 function updateCard(parts, shot, i) {
@@ -243,6 +255,7 @@ function updateCard(parts, shot, i) {
   parts.query.title = shot.query;
   parts.trim.update(shot, {duration: entry?.duration || 0, name: `shot ${n}`});
   parts.open.setAttribute('aria-label', `Open shot ${n} in Search to trim it on the timeline`);
+  parts.download.setAttribute('aria-label', `Download shot ${n} as an MP4`);
   parts.up.setAttribute('aria-label', `Move shot ${n} up`);
   parts.down.setAttribute('aria-label', `Move shot ${n} down`);
   parts.remove.setAttribute('aria-label', `Remove shot ${n}`);

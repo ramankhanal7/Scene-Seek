@@ -10,10 +10,12 @@ import threading
 import time
 import uuid
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlsplit
 
 import torch
+from . import export as reel_export
 from .io import ROOT, read, save, sha
 from .models import RelevanceModel, ResidualRelevanceModel
 from .encoding import Encoder, encode_video, aggregate_segments, probe
@@ -97,6 +99,10 @@ class Demo:
         for note in self.notes:
             print('Warning:', note, flush=True)
         self.thumb_slots = threading.Semaphore(3)  # at most 3 FFmpeg thumbnail processes at once
+        # Exports have their own lock, so a running export never blocks a search.
+        self.export_lock = threading.Lock()
+        self.media = {}         # vid -> export.media_info(), filled on first export
+        self.export_kinds = {}  # export id -> 'clip' or 'reel', for the download file name
         self.build_catalog()
 
     def build_catalog(self):
@@ -108,17 +114,20 @@ class Demo:
                 examples.setdefault(row['vid'], []).append({'query': row['query'], 'truth': row['truth']})
         else:
             print('Warning: results/v2/qualitative.json is missing, so no clip is marked held-out.', flush=True)
-        self.durations = self.probe_durations()
+        info = self.probe_videos()
+        self.durations = {vid: float(row['duration']) for vid, row in info.items()}
         self.entries = {}
         for vid in self.videos:
             duration = self.durations.get(vid)
+            # width and height let the Reel view state the export size before exporting.
             self.entries[vid] = {'vid': vid, 'video': f'/video/{vid}', 'thumb': f'/thumb/{vid}.jpg',
                                  'name': f'Clip {number[vid]:03d}',
                                  'duration': None if duration is None else round(duration, 3),
+                                 'width': info.get(vid, {}).get('width'), 'height': info.get(vid, {}).get('height'),
                                  'source': 'sample', 'heldout': vid in examples, 'examples': examples.get(vid, [])}
 
-    def probe_durations(self):
-        """ffprobe durations, cached in data/catalog_cache.json by vid and file size."""
+    def probe_videos(self):
+        """ffprobe duration, width and height, cached in data/catalog_cache.json by vid and file size."""
         try:
             cached = read(CATALOG_CACHE)['videos']
         except (OSError, ValueError, KeyError, TypeError):
@@ -146,7 +155,7 @@ class Demo:
             with ThreadPoolExecutor(max_workers=8) as pool:
                 info.update((vid, row) for vid, row in pool.map(one, todo) if row)
             save(CATALOG_CACHE, {'version': 1, 'videos': info})
-        return {vid: float(row['duration']) for vid, row in info.items()}
+        return info
 
     def catalog(self):
         settings = {kind: {'threshold': self.spec[kind]['threshold'], 'k': self.spec[kind]['k']}
@@ -181,6 +190,33 @@ class Demo:
             finally:
                 tmp.unlink(missing_ok=True)
         return out
+
+    def media_info(self, vid):
+        """export.media_info() for a catalog video, cached per vid."""
+        if vid not in self.media:
+            self.media[vid] = reel_export.media_info(self.videos[vid])
+        return self.media[vid]
+
+    def export(self, body):
+        """POST /api/export: one MP4 of the requested shots (S4). Raises ValueError for a bad
+        request, ExportBusy if an export is already running, ExportError if FFmpeg fails."""
+        durations = {vid: self.durations.get(vid) for vid in self.videos}
+        shots, transition, fade = reel_export.validate(body, durations)
+        if not self.export_lock.acquire(blocking=False):
+            raise ExportBusy('An export is already running.')
+        try:
+            try:
+                infos = [self.media_info(s['vid']) for s in shots]
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError, StopIteration) as exc:
+                print('Export failed: could not read a source video:', exc, flush=True)
+                raise reel_export.ExportError('A source video could not be read. Check the local server log.') from None
+            for shot in shots:
+                shot['path'] = self.videos[shot['vid']]
+            result = reel_export.export(shots, infos, transition, fade)
+            self.export_kinds[result['id']] = 'clip' if len(shots) == 1 else 'reel'
+            return result
+        finally:
+            self.export_lock.release()
 
     def video_features(self, vid):
         if vid in self.features:
@@ -231,6 +267,14 @@ class Demo:
             return {'vid': vid, 'query': query, 'duration': duration, 'results': results, 'window': self.window,
                     'notes': self.notes,
                     'elapsed_seconds': time.perf_counter() - start}
+
+
+class ExportBusy(Exception):
+    """Another export is still running (HTTP 409)."""
+
+
+EXPORT_NAME = re.compile(r'([0-9a-f]{32})\.mp4')
+BODY_LIMITS = {'/api/predict': 4096, '/api/export': 16384}
 
 
 def byte_range(header, size):
@@ -306,12 +350,23 @@ def handler_for(demo):
                     print('Thumbnail failed:', exc, flush=True)
                     return self.send_json(500, {'error': 'Could not make a thumbnail for this video.'})
                 return self.serve_file(image, 'image/jpeg', cache='max-age=86400')
+            if path.startswith('/export/'):
+                match = EXPORT_NAME.fullmatch(path.removeprefix('/export/'))
+                file = reel_export.EXPORTS / match.group(0) if match else None
+                if file is None or not file.is_file():
+                    return self.send_json(404, {'error': 'Export not found. Export the reel again.'})
+                headers = {}
+                if parse_qs(url.query).get('download', [''])[-1] == '1':
+                    kind = demo.export_kinds.get(match.group(1), 'reel')
+                    made = datetime.fromtimestamp(file.stat().st_mtime).strftime('%Y%m%d-%H%M')
+                    headers['Content-Disposition'] = f'attachment; filename="scene-seek-{kind}-{made}.mp4"'
+                return self.serve_file(file, 'video/mp4', ranges=True, headers=headers)
             file = static_file(path)
             if file is None:
                 return self.send_json(404, {'error': 'Not found.'})
             return self.serve_file(file, STATIC_TYPES[file.suffix.lower()])
 
-        def serve_file(self, path, content_type, ranges=False, cache='no-store'):
+        def serve_file(self, path, content_type, ranges=False, cache='no-store', headers=None):
             size = path.stat().st_size
             try:
                 start, end, status = byte_range(self.headers.get('Range') if ranges else None, size)
@@ -329,6 +384,8 @@ def handler_for(demo):
             self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'")
             if ranges:
                 self.send_header('Accept-Ranges', 'bytes')
+            for name, value in (headers or {}).items():
+                self.send_header(name, value)
             if status == 206:
                 self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
             self.end_headers()
@@ -350,22 +407,29 @@ def handler_for(demo):
         def do_POST(self):
             if not self.local_request():
                 return self.send_json(403, {'error': 'Local requests only.'})
-            if self.path != '/api/predict':
+            limit = BODY_LIMITS.get(self.path)
+            if limit is None:
                 return self.send_json(404, {'error': 'Not found.'})
+            exporting = self.path == '/api/export'
             try:
                 size = int(self.headers.get('Content-Length', '0'))
-                if not 0 < size <= 4096:
+                if not 0 < size <= limit:
                     raise ValueError('Request is too large or empty.')
                 body = json.loads(self.rfile.read(size))
                 if not isinstance(body, dict):
                     raise ValueError('Expected a request object.')
-                result = demo.predict(body)
+                result = demo.export(body) if exporting else demo.predict(body)
+            except ExportBusy as exc:
+                return self.send_json(409, {'error': str(exc)})
+            except reel_export.ExportError as exc:
+                return self.send_json(500, {'error': str(exc)})
             except (ValueError, TypeError, json.JSONDecodeError) as exc:
                 return self.send_json(400, {'error': str(exc)})
             except Exception:
                 import traceback
                 traceback.print_exc()
-                return self.send_json(500, {'error': 'Prediction failed. Check the local server log and try again.'})
+                message = 'The export failed.' if exporting else 'Prediction failed.'
+                return self.send_json(500, {'error': f'{message} Check the local server log and try again.'})
             self.send_json(200, result)
     return Handler
 

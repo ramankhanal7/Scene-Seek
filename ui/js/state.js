@@ -121,6 +121,12 @@ export const reel = {
     this.shots = shots.map(s => ({...s}));
     changed();
   },
+  // Export transition (Step 6): 'cut' or 'fade', and the fade length in seconds.
+  setTransition(transition, fadeSeconds = this.fade_seconds) {
+    this.transition = transition === 'fade' ? 'fade' : 'cut';
+    this.fade_seconds = fadeSeconds;
+    changed();
+  },
   has(vid, start, end) {
     return this.shots.some(s => s.vid === vid && s.start === start && s.end === end);
   },

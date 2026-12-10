@@ -38,6 +38,18 @@ export async function predict({vid, query, decoder}) {
   return data;
 }
 
+// POST /api/export: {shots: [{vid, start, end}], transition, fade_seconds} -> {id, url,
+// duration, width, height, bytes, elapsed_seconds}. Errors carry the server's message.
+export async function exportReel(body) {
+  const response = await request('/api/export', {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body),
+  });
+  let data = null;
+  try { data = await response.json(); } catch (_) { /* reported below */ }
+  if (!response.ok || !data) throw new Error(data?.error || 'The export failed. Please try again.');
+  return data;
+}
+
 // Stale-response guard: every call numbers itself, and only the latest call's answer
 // (or error) gets through. Earlier calls resolve to STALE. cancel() makes the call in
 // flight stale too, e.g. when the user switches video.

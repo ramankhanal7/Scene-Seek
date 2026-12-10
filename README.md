@@ -30,6 +30,8 @@ To rebuild the shipped model from the full pipeline ([CHANGES_V2.md](CHANGES_V2.
 
 FFmpeg must be on PATH for setup. If the optional `static-ffmpeg` package is installed in `.venv`, the demo uses its bundled binaries when FFmpeg is missing.
 
+Export: **Export MP4** in the Reel view joins the shots into one MP4 (640×360 for the sample videos) in `data/exports/`, which keeps the 10 newest exports. A reel can have up to 30 shots and 5 minutes. On a Windows 11 test machine, a 60-second, 6-shot reel exported in 6.4 s of FFmpeg time (7.1 s from request to finished file).
+
 ## Held-out evaluation
 
 See [EVALUATION.md](EVALUATION.md) to retrain with separate training, validation, and held-out test source videos and generate the comparison table. The evaluation includes trivial baselines, frozen CLIP, and both learned heads; saved per-query results make failures inspectable.

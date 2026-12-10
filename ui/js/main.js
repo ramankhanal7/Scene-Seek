@@ -1,13 +1,16 @@
 // Bootstrap: load the catalog, restore the saved reel, wire the views and route between
 // #search and #reel.
 import {getVideos} from './api.js';
+import {initExporter} from './exporter.js';
 import {initPicker} from './picker.js';
-import {initReel, restoreReel} from './reel.js';
+import {hidePreview, initPreview, pausePreview, showPreview} from './preview.js';
+import {focusShot, highlightShot, initReel, restoreReel, toast} from './reel.js';
 import {editShot, initSearch, selectVideo, showError} from './search.js';
 import {state} from './state.js';
 
 const $ = id => document.getElementById(id);
 const VIEWS = {search: 'view-search', reel: 'view-reel'};
+let previewOnOpen = false;  // the tray's Preview button: start playback once the Reel view shows
 
 // Picker order: your own videos, then held-out clips, then the rest in catalog order.
 function pickerOrder(videos) {
@@ -23,6 +26,13 @@ function route() {
     if (name === view) link.setAttribute('aria-current', 'page');
     else link.removeAttribute('aria-current');
   }
+  if (view === 'reel') {
+    showPreview({play: previewOnOpen});
+  } else {
+    hidePreview();
+    $('export-video').pause();
+  }
+  previewOnOpen = false;
   if (view !== 'search') $('video').pause();
   document.title = view === 'reel' ? 'Reel · Scene Seek' : 'Scene Seek';
   return view;
@@ -38,6 +48,9 @@ window.addEventListener('hashchange', () => {
 async function init() {
   initSearch();
   initReel({onOpenInSearch: editShot});
+  initPreview({onShotChange: highlightShot});
+  initExporter({onNotify: message => toast(message), onShowShot: focusShot, onResultPlay: pausePreview});
+  $('tray-preview').addEventListener('click', () => { previewOnOpen = true; });
   route();
   try {
     const {settings, videos} = await getVideos();

@@ -1,13 +1,14 @@
 // Search view (Steps 2 and 3): the current video, the query panel, the relevance
 // timeline, the Compare rows and the match cards. The active match can be trimmed with
 // handles on the timeline or with number fields, and a reel shot opened from the Reel
-// view (Step 4) is edited here the same way.
+// view (Step 4) is edited here the same way. Match cards can be downloaded (Step 6).
 import {latestOnly, predict, STALE} from './api.js';
+import {downloadClip} from './exporter.js';
 import {edgesFor, editNote, sameQuery, seconds, span, time} from './format.js';
 import {meanScore, normalize, peakScore} from './lib/intervals.js';
 import {methodCaveat, methodColor, methodName} from './methods.js';
 import {openPicker} from './picker.js';
-import {addToReel, focusShot, toast} from './reel.js';
+import {addToReel, focusShot, iconButton, toast} from './reel.js';
 import {reel, state, WEAK_FLAG} from './state.js';
 import {createTimeline} from './timeline.js';
 import {createTrimControls} from './trim.js';
@@ -497,8 +498,12 @@ function buildCard(item) {
       setActive(item.key);
       addMatch(item);
     });
-    actions.append(add);
+    // Download clip (Step 6) uses the trimmed range, like Add to reel.
+    const download = iconButton('download', 'Download clip');
+    download.addEventListener('click', () => downloadClip({vid: state.current.vid, start: item.start, end: item.end}, download));
+    actions.append(add, download);
     parts.add = add;
+    parts.download = download;
   } else {
     const update = button('button small accent', 'Update shot');
     update.addEventListener('click', updateShot);
@@ -534,6 +539,7 @@ function updateCard(item, {thumbNow = false} = {}) {
   parts.pick.setAttribute('aria-label', `Select ${item.name}, ${span(a, b)}, ${seconds(a, b)}`);
   parts.play.setAttribute('aria-label', `Play ${item.name}`);
   parts.loop.setAttribute('aria-label', `Loop ${item.name}`);
+  parts.download?.setAttribute('aria-label', `Download ${item.name}, ${span(a, b)}, as an MP4`);
 
   const strength = view ? meanScore(view.relative, view.edges, a, b) : null;
   parts.meter.hidden = parts.meterLabel.hidden = strength == null;
