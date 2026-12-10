@@ -1,8 +1,9 @@
-// Bootstrap: load the catalog, wire the views and route between #search and #reel.
+// Bootstrap: load the catalog, restore the saved reel, wire the views and route between
+// #search and #reel.
 import {getVideos} from './api.js';
 import {initPicker} from './picker.js';
-import {initReel} from './reel.js';
-import {initSearch, selectVideo, showError} from './search.js';
+import {initReel, restoreReel} from './reel.js';
+import {editShot, initSearch, selectVideo, showError} from './search.js';
 import {state} from './state.js';
 
 const $ = id => document.getElementById(id);
@@ -36,7 +37,7 @@ window.addEventListener('hashchange', () => {
 
 async function init() {
   initSearch();
-  initReel();
+  initReel({onOpenInSearch: editShot});
   route();
   try {
     const {settings, videos} = await getVideos();
@@ -44,6 +45,8 @@ async function init() {
     state.settings = settings || {};
     state.videos = pickerOrder(videos);
     state.byVid = new Map(state.videos.map(v => [v.vid, v]));
+    // Only now can saved shots be checked against the catalog.
+    restoreReel(state.byVid);
     initPicker(selectVideo);
     selectVideo(state.videos[0].vid);
   } catch (err) {

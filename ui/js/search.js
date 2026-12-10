@@ -1,13 +1,16 @@
-// Search view (Step 2): the current video, the query panel, the relevance timeline,
-// the Compare rows and the match cards.
+// Search view (Steps 2 and 3): the current video, the query panel, the relevance
+// timeline, the Compare rows and the match cards. The active match can be trimmed with
+// handles on the timeline or with number fields, and a reel shot opened from the Reel
+// view (Step 4) is edited here the same way.
 import {latestOnly, predict, STALE} from './api.js';
-import {edgesFor, seconds, span, time} from './format.js';
+import {edgesFor, editNote, sameQuery, seconds, span, time} from './format.js';
 import {meanScore, normalize, peakScore} from './lib/intervals.js';
 import {methodCaveat, methodColor, methodName} from './methods.js';
 import {openPicker} from './picker.js';
-import {addToReel} from './reel.js';
+import {addToReel, focusShot, toast} from './reel.js';
 import {reel, state, WEAK_FLAG} from './state.js';
 import {createTimeline} from './timeline.js';
+import {createTrimControls} from './trim.js';
 
 const $ = id => document.getElementById(id);
 const video = $('video');
@@ -15,11 +18,20 @@ const search = latestOnly(predict);
 const READY_TEXT = 'Run a description to see predicted moments here.';
 const EMPTY_TEXT = 'No moment stood out. Try rewording, or change the interval method under Advanced.';
 const WEAK_TIP = 'No part of this match reached the relevance level tuned for this model. The moment may not be in this video.';
+const THUMB_DELAY = 400;  // ms after the last trim before a card's thumbnail is refreshed
 let timeline = null;
 let strips = [];        // compact timelines of the Compare rows
 let playback = null;    // {from, to, loop, label, key} while a match plays
 let frame = 0;          // requestAnimationFrame id while the video plays
 let refocus = null;     // element to refocus after a search re-enables the form
+
+// Trim targets. Each item is {key, kind: 'match' | 'shot', name, model: {start, end},
+// start, end}: matches also have `index`, the reel shot being edited has `shotId`.
+let matches = [];       // the shown method's top 3 matches
+let editing = null;     // the reel shot opened with "Open in Search", or null
+let activeKey = null;   // key of the active item: its range gets the trim handles
+let view = null;        // {method, edges, relative} for the current result
+const cards = new Map();  // item key -> card parts
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -33,6 +45,13 @@ function button(className, text, label) {
   node.type = 'button';
   if (label) node.setAttribute('aria-label', label);
   return node;
+}
+
+// Change the view, then run `then` once the new view is showing.
+function goTo(hash, then) {
+  if (location.hash === hash) { then(); return; }
+  window.addEventListener('hashchange', () => then(), {once: true});
+  location.hash = hash;
 }
 
 export function showError(message) {
@@ -72,9 +91,14 @@ function resultEdges() {
   return edgesFor(r.scores.length, state.result.duration);
 }
 
+const items = () => (editing ? [editing, ...matches] : matches);
+const itemByKey = key => items().find(item => item.key === key) || null;
+const activeItem = () => (activeKey ? itemByKey(activeKey) : null);
+const duration = () => state.result?.duration || state.current?.duration || 0;
+
 // ---- Current video -------------------------------------------------------------------
 
-export function selectVideo(vid) {
+export function selectVideo(vid, {at = 0.1} = {}) {
   const entry = state.byVid.get(vid);
   if (!entry) return;
   search.cancel();
@@ -83,8 +107,10 @@ export function selectVideo(vid) {
   showError('');
   playback = null;
   video.pause();
+  editing = null;
+  activeKey = null;
   state.current = entry;
-  video.src = `${entry.video}#t=0.1`;
+  video.src = `${entry.video}#t=${at}`;
   timeline.setVideo(entry.vid, entry.thumb, entry.duration);
   renderCurrentVideo();
   renderTry();
@@ -128,6 +154,11 @@ function playRange(a, b, {loop = false, label, key}) {
   video.play().catch(() => showError('Playback could not start. Use the video’s play button to try again.'));
   renderPlaying();
   renderLoopButtons();
+}
+
+function playItem(item, loop = false) {
+  setActive(item.key);
+  playRange(item.start, item.end, {loop, label: item.name, key: item.key});
 }
 
 function stopPlayback() {
@@ -199,6 +230,8 @@ function initVideo() {
       state.current.duration = video.duration;
       if (!state.result) timeline.setDuration(video.duration);
       renderCurrentVideo();
+      renderSelection();
+      for (const item of items()) updateCard(item);
     }
   });
   video.addEventListener('error', () => showError('This video could not load. Check that setup completed, then reload the page.'));
@@ -232,18 +265,21 @@ async function runSearch() {
   if (data === STALE) return;
   setBusy(false);
   state.result = data;
-  state.active = null;
   renderResult();
-  const n = Math.min(shownMethod()?.predictions.length || 0, 3);
+  const n = matches.length;
   setStatus(`${n} ${n === 1 ? 'match' : 'matches'} · ${data.elapsed_seconds.toFixed(2)} s`);
 }
 
 function clearResults(message = READY_TEXT) {
   state.result = null;
-  state.active = null;
+  view = null;
+  matches = [];
+  if (activeKey !== 'shot') activeKey = null;
   timeline.clearData('Find moments to see where the description matches.');
+  $('truth-legend').hidden = true;
+  renderSelection();
   renderCompare();
-  $('matches').replaceChildren();
+  renderCards();
   $('empty').textContent = message;
   $('empty').hidden = false;
   $('method-note').hidden = true;
@@ -265,11 +301,34 @@ function renderResult() {
     ? ((data.notes || []).join(' ') || `${methodName('final')} is not available, so ${name} is shown.`) : '';
   $('matches-method').textContent = name;
   $('timeline-method').textContent = name;
+  view = {method: shown, edges: resultEdges(), relative: normalize(shown.scores)};
+  matches = shown.predictions.slice(0, 3).map(([a, b], i) => ({
+    key: `${shown.id}:${i}`, kind: 'match', index: i, name: `match ${i + 1}`,
+    model: {start: a, end: b}, start: a, end: b,
+  }));
+  if (activeKey !== 'shot') activeKey = null;
   timeline.setColor(methodColor(shown.id));
-  timeline.setData({scores: shown.scores, edges: resultEdges(), duration: data.duration, predictions: shown.predictions.slice(0, 3)});
+  timeline.setData({scores: shown.scores, edges: view.edges, duration: data.duration, predictions: ranges()});
+  renderTruth();
+  renderSelection();
   renderCompare();
-  renderMatches();
+  renderCards();
+  $('empty').textContent = EMPTY_TEXT;
+  $('empty').hidden = matches.length > 0;
   syncTime(video.currentTime);
+}
+
+const ranges = () => matches.map(m => [m.start, m.end]);
+
+// The annotated true moment (Step 3): held-out clips only, and only when the query is
+// the clip's annotated query.
+function renderTruth() {
+  const entry = state.current;
+  const example = entry?.heldout && state.result
+    ? (entry.examples || []).find(e => sameQuery(e.query, state.result.query)) : null;
+  timeline.setTruth(example ? example.truth : null);
+  $('truth-legend').hidden = !example;
+  $('truth-range').textContent = example ? `: ${example.truth.map(([a, b]) => span(a, b)).join(', ')}` : '';
 }
 
 // ---- Compare methods (Step 2e) -------------------------------------------------------
@@ -303,8 +362,9 @@ function renderCompare() {
       compact: true,
       label: name,
       onPick: i => {
+        // The shown method's bands are its matches, so they play the trimmed range.
+        if (r.id === shown.id && matches[i]) { playItem(matches[i]); return; }
         const [a, b] = predictions[i];
-        if (r.id === shown.id) setActive(i);
         playRange(a, b, {label: `${name} match ${i + 1}`, key: `${r.id}:${i}`});
       },
     });
@@ -316,121 +376,275 @@ function renderCompare() {
   }
 }
 
-// ---- Match cards (Step 2f) -----------------------------------------------------------
+// ---- Active item and trimming (Step 3) -----------------------------------------------
 
-function setActive(index) {
-  state.active = index;
-  timeline.setActive(index);
-  for (const card of $('matches').children) card.classList.toggle('active', Number(card.dataset.index) === index);
+function setActive(key) {
+  activeKey = key;
+  const item = activeItem();
+  timeline.setActive(item?.kind === 'match' ? item.index : null);
+  renderSelection();
+  for (const [k, parts] of cards) parts.li.classList.toggle('active', k === key);
 }
 
-function isWeak(method, edges, a, b) {
+function renderSelection() {
+  const item = activeItem();
+  timeline.setSelection(item ? {start: item.start, end: item.end, name: item.name} : null);
+}
+
+// One path for every trim control: timeline handles, number fields, ±0.5 s and Reset.
+function applyTrim(item, range) {
+  item.start = range.start;
+  item.end = range.end;
+  if (item.kind === 'match') timeline.setPredictions(ranges());
+  if (item.key === activeKey) renderSelection();
+  if (playback?.key === item.key) {
+    // Loop (and Play) follow the edited range.
+    playback.from = item.start;
+    playback.to = item.end;
+    if (video.currentTime < item.start || video.currentTime > item.end) video.currentTime = item.start;
+    renderPlaying();
+  }
+  updateCard(item);
+}
+
+// ---- Cards: the shot being edited, and the matches (Steps 2f, 3 and 4) --------------
+
+function isWeak(a, b) {
   const threshold = state.settings.final?.threshold;
-  return WEAK_FLAG && method.id === 'final' && typeof threshold === 'number' && peakScore(method.scores, edges, a, b) < threshold;
+  return WEAK_FLAG && view?.method.id === 'final' && typeof threshold === 'number'
+    && peakScore(view.method.scores, view.edges, a, b) < threshold;
 }
 
-function renderMatches() {
-  const shown = shownMethod();
-  const edges = resultEdges();
-  const relative = normalize(shown.scores);
-  const predictions = shown.predictions.slice(0, 3);
-  $('matches').replaceChildren(...predictions.map(([a, b], i) => matchCard(shown, edges, relative, a, b, i)));
-  $('empty').textContent = EMPTY_TEXT;
-  $('empty').hidden = predictions.length > 0;
+// Rebuild the match cards. The shot card is only refreshed, so a search that finishes
+// while it has focus doesn't take the focus away.
+function renderCards() {
+  for (const [key, parts] of cards) {
+    if (key === 'shot') continue;
+    clearTimeout(parts.thumbTimer);
+    cards.delete(key);
+  }
+  $('matches').replaceChildren(...matches.map(buildCard));
+  if (editing && cards.has('shot')) updateCard(editing);
+  else renderEditing();
   renderLoopButtons();
 }
 
-function matchCard(method, edges, relative, a, b, i) {
-  const card = el('li', 'match');
-  card.dataset.index = String(i);
-  const label = `match ${i + 1}`;
-  const key = `${method.id}:${i}`;
+function renderEditing() {
+  const section = $('edit-shot');
+  clearTimeout(cards.get('shot')?.thumbTimer);
+  cards.delete('shot');
+  section.hidden = !editing;
+  if (!editing) {
+    $('edit-card').replaceChildren();
+    return;
+  }
+  $('edit-title').textContent = `Shot ${editing.number} from your reel`;
+  $('edit-card').replaceChildren(buildCard(editing));
+}
+
+function buildCard(item) {
+  const card = el('li', `match${item.kind === 'shot' ? ' shot' : ''}`);
+  card.classList.toggle('active', item.key === activeKey);
+  const parts = {item, li: card, thumbTimer: 0};
 
   const pick = button('match-pick');
-  pick.setAttribute('aria-label', `Select match ${i + 1}, ${span(a, b)}, ${seconds(a, b)}`);
-  pick.append(el('span', 'match-rank', String(i + 1)));
+  pick.append(el('span', 'match-rank', item.kind === 'match' ? String(item.index + 1) : ''));
   const thumb = el('img', 'match-thumb');
-  thumb.src = `${state.current.thumb}?t=${Math.round((a + b) / 2)}`;
   thumb.alt = '';
   pick.append(thumb);
   const info = el('span', 'match-info');
   const when = el('span', 'match-time');
-  when.append(el('strong', '', span(a, b)), el('span', 'match-length', ` · ${seconds(a, b)}`));
+  const range = el('strong');
+  const length = el('span', 'match-length');
+  when.append(range, length);
   const meta = el('span', 'match-meta');
-  const strength = meanScore(relative, edges, a, b);
-  const filled = Math.round(strength * 5);
+  const meterLabel = el('span', 'meter-label', 'Match strength');
   const meter = el('span', 'meter');
   meter.setAttribute('role', 'img');
-  meter.setAttribute('aria-label', `Match strength ${filled} of 5`);
-  meter.title = `Match strength ${Math.round(strength * 100)}%: the mean relevance inside this match, relative to the rest of this video.`;
-  for (let k = 0; k < 5; k++) meter.append(el('i', k < filled ? 'on' : ''));
-  meta.append(el('span', 'meter-label', 'Match strength'), meter);
-  if (isWeak(method, edges, a, b)) {
-    const weak = el('span', 'weak', 'Weak match');
-    weak.title = WEAK_TIP;
-    meta.append(weak);
-  }
+  for (let k = 0; k < 5; k++) meter.append(el('i'));
+  const weak = el('span', 'weak', 'Weak match');
+  weak.title = WEAK_TIP;
+  const note = el('span', 'edited');
+  meta.append(meterLabel, meter, weak, note);
   info.append(when, meta);
   pick.append(info);
   pick.addEventListener('click', () => {
-    setActive(i);
+    setActive(item.key);
     playback = null;
     video.pause();
-    video.currentTime = a;
+    video.currentTime = item.start;
     renderPlaying();
     renderLoopButtons();
   });
 
   const actions = el('div', 'match-actions');
-  const play = button('button small', 'Play', `Play match ${i + 1}`);
-  play.addEventListener('click', () => {
-    setActive(i);
-    playRange(a, b, {label, key});
-  });
-  const loop = button('button small loop', 'Loop', `Loop match ${i + 1}`);
-  loop.dataset.key = key;
+  const play = button('button small', 'Play');
+  play.addEventListener('click', () => playItem(item));
+  const loop = button('button small loop', 'Loop');
+  loop.dataset.key = item.key;
   loop.setAttribute('aria-pressed', 'false');
   loop.addEventListener('click', () => {
-    if (playback?.loop && playback.key === key) {
+    if (playback?.loop && playback.key === item.key) {
       stopPlayback();
       return;
     }
-    setActive(i);
-    playRange(a, b, {loop: true, label, key});
+    playItem(item, true);
   });
-  const add = button('button small accent add', '', `Add match ${i + 1} to the reel`);
-  add.dataset.start = String(a);
-  add.dataset.end = String(b);
-  add.addEventListener('click', () => {
-    setActive(i);
-    addToReel({
-      vid: state.current.vid, start: a, end: b, model_start: a, model_end: b,
-      query: state.result.query, method: method.id, rank: i + 1,
-      strength: Number(meanScore(method.scores, edges, a, b).toFixed(4)),
-      peak: Number(peakScore(method.scores, edges, a, b).toFixed(4)),
-      weak: isWeak(method, edges, a, b), origin: 'manual', alternates: [],
+  actions.append(play, loop);
+  if (item.kind === 'match') {
+    const add = button('button small accent add', '');
+    add.addEventListener('click', () => {
+      setActive(item.key);
+      addMatch(item);
     });
+    actions.append(add);
+    parts.add = add;
+  } else {
+    const update = button('button small accent', 'Update shot');
+    update.addEventListener('click', updateShot);
+    const cancel = button('button small', 'Cancel', 'Cancel editing and return to the reel');
+    cancel.addEventListener('click', cancelEdit);
+    actions.append(update, cancel);
+  }
+
+  const trimRow = el('div', 'match-trim');
+  const trim = createTrimControls({
+    onChange: next => applyTrim(item, next),
+    onReset: () => applyTrim(item, item.model),
   });
-  actions.append(play, loop, add);
-  card.append(pick, actions);
+  trimRow.append(trim.root);
+
+  card.append(pick, actions, trimRow);
   card.addEventListener('click', event => {
-    if (!event.target.closest('button')) pick.click();
+    if (!event.target.closest('button, input, label, .match-trim')) pick.click();
   });
-  renderAddButton(add);
+  Object.assign(parts, {pick, thumb, range, length, meter, meterLabel, weak, note, play, loop, trim});
+  cards.set(item.key, parts);
+  updateCard(item, {thumbNow: true});
   return card;
 }
 
-function renderAddButton(add) {
-  const inReel = Boolean(state.current) && reel.has(state.current.vid, Number(add.dataset.start), Number(add.dataset.end));
+// Refresh everything on a card that depends on its (possibly trimmed) range.
+function updateCard(item, {thumbNow = false} = {}) {
+  const parts = cards.get(item.key);
+  if (!parts) return;
+  const {start: a, end: b} = item;
+  parts.range.textContent = span(a, b);
+  parts.length.textContent = ` · ${seconds(a, b)}`;
+  parts.pick.setAttribute('aria-label', `Select ${item.name}, ${span(a, b)}, ${seconds(a, b)}`);
+  parts.play.setAttribute('aria-label', `Play ${item.name}`);
+  parts.loop.setAttribute('aria-label', `Loop ${item.name}`);
+
+  const strength = view ? meanScore(view.relative, view.edges, a, b) : null;
+  parts.meter.hidden = parts.meterLabel.hidden = strength == null;
+  if (strength != null) {
+    const filled = Math.round(strength * 5);
+    [...parts.meter.children].forEach((pip, k) => pip.classList.toggle('on', k < filled));
+    parts.meter.setAttribute('aria-label', `Match strength ${filled} of 5`);
+    parts.meter.title = `Match strength ${Math.round(strength * 100)}%: the mean relevance inside this range, relative to the rest of this video.`;
+  }
+  parts.weak.hidden = !(item.kind === 'match' && isWeak(a, b));
+  const edited = editNote(item, item.model);
+  parts.note.textContent = edited;
+  parts.note.hidden = !edited;
+
+  parts.trim.update(item, {model: item.model, duration: duration(), name: item.name});
+  if (parts.add) renderAddButton(item, parts.add);
+
+  // A trim changes the midpoint; wait until the trimming pauses before asking for a frame.
+  const src = `${state.current.thumb}?t=${Math.round((a + b) / 2)}`;
+  clearTimeout(parts.thumbTimer);
+  if (thumbNow) parts.thumb.src = src;
+  else if (!parts.thumb.src.endsWith(src)) parts.thumbTimer = setTimeout(() => { parts.thumb.src = src; }, THUMB_DELAY);
+}
+
+function renderAddButton(item, add) {
+  const inReel = Boolean(state.current) && reel.has(state.current.vid, item.start, item.end);
   add.disabled = inReel;
   add.classList.toggle('in-reel', inReel);
   add.textContent = inReel ? '✓ In reel' : '+ Add to reel';
+  add.setAttribute('aria-label', inReel ? `${item.name} is in the reel` : `Add ${item.name} to the reel`);
 }
 
 function renderLoopButtons() {
-  for (const loop of $('matches').querySelectorAll('.loop')) {
+  for (const loop of $('results').querySelectorAll('.loop')) {
     loop.setAttribute('aria-pressed', String(Boolean(playback?.loop && playback.key === loop.dataset.key)));
   }
+}
+
+// Strength, peak and weak for a range, from the shown method's scores.
+function scoresFor(a, b) {
+  return {
+    strength: Number(meanScore(view.method.scores, view.edges, a, b).toFixed(4)),
+    peak: Number(peakScore(view.method.scores, view.edges, a, b).toFixed(4)),
+    weak: isWeak(a, b),
+  };
+}
+
+function addMatch(item) {
+  addToReel({
+    vid: state.current.vid, start: item.start, end: item.end,
+    model_start: item.model.start, model_end: item.model.end,
+    query: state.result.query, method: view.method.id, rank: item.index + 1,
+    ...scoresFor(item.start, item.end),
+    origin: 'manual', alternates: [],
+  });
+}
+
+// ---- Editing a reel shot ("Open in Search", Step 4) ----------------------------------
+
+export function editShot(id) {
+  const shot = reel.get(id);
+  if (!shot || !state.byVid.has(shot.vid)) return;
+  const number = reel.indexOf(id) + 1;
+  selectVideo(shot.vid, {at: shot.start});
+  editing = {
+    key: 'shot', kind: 'shot', shotId: id, number, name: `reel shot ${number}`,
+    model: {start: shot.model_start, end: shot.model_end}, start: shot.start, end: shot.end,
+  };
+  activeKey = 'shot';
+  $('query').value = shot.query;
+  renderEditing();
+  renderSelection();
+  syncTime(shot.start);
+  goTo('#search', () => cards.get('shot')?.pick.focus());
+  // Run the shot's description again, so the relevance curve is there to trim against.
+  if (shot.query.trim()) runSearch();
+}
+
+function endEdit() {
+  editing = null;
+  if (activeKey === 'shot') activeKey = null;
+  renderEditing();
+  renderSelection();
+}
+
+function updateShot() {
+  const item = editing;
+  if (!item) return;
+  const shot = reel.get(item.shotId);
+  if (!shot) {
+    endEdit();
+    toast('This shot is no longer in the reel, so it could not be updated.');
+    return;
+  }
+  const before = {start: shot.start, end: shot.end, strength: shot.strength, peak: shot.peak, weak: shot.weak};
+  const changes = {start: item.start, end: item.end};
+  // Rescore only against the same description and method the shot came from.
+  if (view && view.method.id === shot.method && sameQuery(state.result.query, shot.query)) {
+    Object.assign(changes, scoresFor(item.start, item.end));
+  }
+  reel.update(item.shotId, changes);
+  const number = reel.indexOf(item.shotId) + 1;
+  endEdit();
+  goTo('#reel', () => focusShot(item.shotId));
+  toast(`Updated shot ${number}`, {action: 'Undo', onAction: () => reel.update(item.shotId, before)});
+}
+
+function cancelEdit() {
+  const id = editing?.shotId;
+  endEdit();
+  goTo('#reel', () => focusShot(id));
 }
 
 // ---- Wiring --------------------------------------------------------------------------
@@ -439,10 +653,10 @@ export function initSearch() {
   timeline = createTimeline($('timeline'), {
     label: 'Video position',
     onSeek: t => { video.currentTime = t; },
-    onPick: i => {
-      const [a, b] = shownMethod().predictions[i];
-      setActive(i);
-      playRange(a, b, {label: `match ${i + 1}`, key: `${shownMethod().id}:${i}`});
+    onPick: i => { if (matches[i]) playItem(matches[i]); },
+    onTrim: range => {
+      const item = activeItem();
+      if (item) applyTrim(item, range);
     },
   });
   timeline.clearData('Find moments to see where the description matches.');
@@ -473,6 +687,11 @@ export function initSearch() {
     renderCompare();
   });
   reel.subscribe(() => {
-    for (const add of $('matches').querySelectorAll('.add')) renderAddButton(add);
+    // A shot being edited that has left the reel can't be updated any more.
+    if (editing && !reel.get(editing.shotId)) endEdit();
+    for (const item of matches) {
+      const parts = cards.get(item.key);
+      if (parts?.add) renderAddButton(item, parts.add);
+    }
   });
 }

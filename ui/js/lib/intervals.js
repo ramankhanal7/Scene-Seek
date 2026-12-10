@@ -34,3 +34,20 @@ export function peakScore(scores, edges, a, b) {
   }
   return peak === -Infinity ? 0 : peak;
 }
+
+// Trimming (Steps 3 and 4). Every trim control snaps to TRIM_STEP and keeps a shot at
+// least TRIM_MIN long, inside [0, duration].
+export const TRIM_STEP = 0.5;
+export const TRIM_MIN = 1;
+
+export const snap = (t, step = TRIM_STEP) => Math.round(t / step) * step;
+
+// Move one edge of {start, end} to time t. The other edge never moves. An unknown
+// duration (null or 0) only drops the upper clamp.
+export function moveEdge(range, edge, t, duration) {
+  const limit = duration > 0 ? duration : Infinity;
+  if (edge === 'start') {
+    return {start: Math.max(0, Math.min(snap(t), range.end - TRIM_MIN)), end: range.end};
+  }
+  return {start: range.start, end: Math.min(limit, Math.max(snap(t), range.start + TRIM_MIN))};
+}

@@ -55,8 +55,12 @@
     </aside>
 
     <section id="results" class="results" aria-labelledby="results-title" aria-busy="false">
-      <div class="section-head"><h2 class="minor">Relevance <span class="hint">(relative to this video)</span></h2><span id="timeline-method" class="hint"></span></div>
+      <div class="section-head"><h2 class="minor">Relevance <span class="hint">(relative to this video)</span></h2><span class="head-side"><span id="truth-legend" class="legend" hidden><i class="legend-swatch" aria-hidden="true"></i>Annotated moment (QVHighlights)<span id="truth-range" class="visually-hidden"></span></span><span id="timeline-method" class="hint"></span></span></div>
       <div id="timeline"></div>
+      <section id="edit-shot" class="edit-shot" aria-labelledby="edit-title" hidden>
+        <div class="section-head"><h2 id="edit-title" class="minor">Shot from your reel</h2><span class="hint">Drag the handles on the timeline or change the times, then choose Update shot.</span></div>
+        <ul id="edit-card" class="matches"></ul>
+      </section>
       <section id="compare" class="compare" aria-labelledby="compare-title" hidden>
         <div class="section-head"><h2 id="compare-title" class="minor">Compare methods</h2><span class="hint">Each curve is scaled within this video. Select a band to play it.</span></div>
         <ul id="compare-rows" class="compare-rows"></ul>
@@ -79,9 +83,15 @@
 </section>
 
 <section id="view-reel" class="view" aria-labelledby="reel-title" hidden>
-  <div class="reel-head"><h1 id="reel-title" tabindex="-1">Reel</h1><span id="reel-summary" class="hint"></span></div>
-  <p class="note">Shots appear here in the order you add them. Reordering, trimming, preview and export are not built yet.</p>
-  <ol id="reel-list" class="reel-list"></ol>
+  <div class="reel-head">
+    <h1 id="reel-title" tabindex="-1">Reel</h1>
+    <span id="reel-summary" class="reel-summary"></span>
+    <button id="clear-reel" type="button" class="button small" disabled>Clear reel</button>
+  </div>
+  <p id="reel-warning" class="note warn" hidden></p>
+  <p id="reel-save-error" class="note warn" hidden>This browser isn’t saving your reel, so it will be lost when the page reloads.</p>
+  <p id="reel-help" class="hint reel-help" hidden>Drag a shot by its handle to reorder it, or use the arrow buttons. Times are in seconds and snap to 0.5 s. Preview and export are not available yet.</p>
+  <ol id="storyboard" class="storyboard" aria-label="Shots in reel order"></ol>
   <p id="reel-empty" class="empty">Your reel is empty. Find a moment in Search and choose “Add to reel”.</p>
   <p><a class="text-link" href="#search">Back to search</a></p>
 </section>
