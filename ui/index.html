@@ -1,35 +1,111 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Scene Seek</title><link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script></head>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene Seek</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/js/main.js"></script>
+</head>
 <body>
-<header><a class="brand" href="/" aria-label="Scene Seek home"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 4H4v7m15-7h5v7M4 17v7h5m15-7v7h-5"/><path d="m11 9 8 5-8 5Z"/></svg>Scene Seek</a></header>
+<header class="site-header">
+  <a class="brand" href="#search" aria-label="Scene Seek, go to search"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M9 4H4v7m15-7h5v7M4 17v7h5m15-7v7h-5"/><path d="m11 9 8 5-8 5Z"/></svg>Scene Seek</a>
+  <nav class="views" aria-label="Views">
+    <a id="nav-search" href="#search" aria-current="page">Search</a>
+    <a id="nav-reel" href="#reel">Reel<span id="nav-reel-meta" class="nav-meta"> · empty</span></a>
+  </nav>
+</header>
 <main>
-<div class="intro"><h1>Find a moment.</h1><p>Choose a video. Describe a moment. Play the matches.</p></div>
-<div class="workspace">
-<aside class="controls">
-<form id="search-form">
-<label for="example">Sample video</label><select id="example" disabled><option>Loading videos…</option></select>
-<p id="example-note" class="hint"></p>
-<div class="label-row"><label for="query">What are you looking for?</label><button id="reset" type="button" class="text-button" disabled>Clear</button></div>
-<textarea id="query" rows="4" maxlength="500" required disabled placeholder="Describe a moment in this video"></textarea>
-<label for="decoder">Interval selection</label><select id="decoder"><option value="excess" selected>Excess-mass intervals (best)</option><option value="threshold">Threshold & merge</option><option value="fixed">Fixed 16-second windows</option></select>
-<p class="hint">Applies to every method. Settings were tuned on held-out validation data for our model and CLIP; the old model reuses borrowed settings.</p>
-<button id="run" class="primary" disabled type="submit"><span>Find moments</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
+<section id="view-search" class="view" aria-labelledby="search-title">
+  <h1 id="search-title" class="visually-hidden" tabindex="-1">Search</h1>
+  <div class="workspace">
+    <section class="stage" aria-label="Video">
+      <div class="video-shell"><video id="video" controls playsinline preload="metadata" aria-label="Selected video"></video></div>
+      <div class="current-video">
+        <img id="cv-thumb" class="cv-thumb" alt="" width="64" height="36">
+        <div class="cv-text">
+          <p class="cv-title"><strong id="cv-name">Loading videos…</strong><span id="cv-duration" class="time"></span><span id="cv-badge" class="badge" hidden></span></p>
+          <p id="playing" class="cv-playing">Select a video to begin</p>
+        </div>
+        <button id="change-video" type="button" class="button" disabled>Change video</button>
+      </div>
+    </section>
 
-<p id="error" role="alert" hidden></p>
-</form>
+    <aside class="controls" aria-label="Describe a moment">
+      <form id="search-form">
+        <div class="label-row"><label for="query" class="panel-title">Describe a moment</label><button id="reset" type="button" class="text-button" disabled>Clear</button></div>
+        <textarea id="query" rows="3" maxlength="500" required disabled placeholder="Describe a moment in this video" aria-describedby="query-help"></textarea>
+        <p id="query-help" class="hint keys">Enter searches · Shift+Enter adds a new line</p>
+        <div id="try" class="try" hidden><span class="try-label">Try:</span><div id="try-chips" class="try-chips"></div></div>
+        <button id="run" class="primary" type="submit" disabled><span id="run-label">Find moments</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
+        <p id="status" class="status" aria-live="polite"></p>
+        <p id="error" role="alert" hidden></p>
+        <details id="advanced" class="advanced">
+          <summary>Advanced</summary>
+          <div class="advanced-body">
+            <label for="decoder">Interval selection</label>
+            <select id="decoder"><option value="excess" selected>Excess-mass intervals (best)</option><option value="threshold">Threshold &amp; merge</option><option value="fixed">Fixed 16-second windows</option></select>
+            <p class="hint">Applies to every method. Settings were tuned on held-out validation data for our model and CLIP; the old model reuses borrowed settings.</p>
+            <label class="toggle"><input id="compare-toggle" type="checkbox"> Compare methods</label>
+            <p class="hint">Shows each method’s relevance and intervals side by side.</p>
+          </div>
+        </details>
+      </form>
+    </aside>
 
-</aside>
-<section class="viewer" aria-label="Video and predictions">
-<div class="video-shell"><video id="video" controls playsinline preload="metadata" aria-label="Selected video"></video></div>
-<div class="video-meta"><span id="playing">Select a video to begin</span><span id="duration" class="time"></span></div>
-<section class="results" aria-labelledby="results-title">
-<div class="results-header"><h2 id="results-title">Matches</h2><span id="timing" class="hint"></span></div>
-<div class="tabs" role="tablist" aria-label="Prediction method"><button role="tab" id="tab-final" aria-controls="result-panel" aria-selected="true" data-method="final">Our model (temporal)</button><button role="tab" id="tab-clip" aria-controls="result-panel" aria-selected="false" tabindex="-1" data-method="clip">CLIP baseline</button><button role="tab" id="tab-old_tcn" aria-controls="result-panel" aria-selected="false" tabindex="-1" data-method="old_tcn">Old model</button></div>
-<div id="result-panel" role="tabpanel" aria-labelledby="tab-final"><p id="empty" class="empty">Run a description to see predicted moments here.</p><div id="output" hidden><div class="result-summary"><strong id="method-name"></strong></div><div class="track-wrap"><div class="track-label">Predicted</div><div id="pred-track" class="track"></div><div class="axis"><span>0:00</span><span id="axis-end"></span></div></div><p id="result-note" class="hint"></p><div id="candidates"></div></div></div>
+    <section id="results" class="results" aria-labelledby="results-title" aria-busy="false">
+      <div class="section-head"><h2 class="minor">Relevance <span class="hint">(relative to this video)</span></h2><span id="timeline-method" class="hint"></span></div>
+      <div id="timeline"></div>
+      <section id="compare" class="compare" aria-labelledby="compare-title" hidden>
+        <div class="section-head"><h2 id="compare-title" class="minor">Compare methods</h2><span class="hint">Each curve is scaled within this video. Select a band to play it.</span></div>
+        <ul id="compare-rows" class="compare-rows"></ul>
+      </section>
+      <div class="section-head matches-head"><h2 id="results-title">Matches</h2><span id="matches-method" class="hint"></span></div>
+      <p id="method-note" class="note" hidden></p>
+      <ol id="matches" class="matches"></ol>
+      <p id="empty" class="empty">Run a description to see predicted moments here.</p>
+    </section>
+  </div>
+
+  <div id="tray" class="tray" hidden>
+    <div class="tray-inner">
+      <span class="tray-label">Reel</span>
+      <ol id="tray-thumbs" class="tray-thumbs" aria-hidden="true"></ol>
+      <span id="tray-summary" class="tray-summary"></span>
+      <a class="button" href="#reel">Open reel</a>
+    </div>
+  </div>
 </section>
-</section>
-</div>
 
+<section id="view-reel" class="view" aria-labelledby="reel-title" hidden>
+  <div class="reel-head"><h1 id="reel-title" tabindex="-1">Reel</h1><span id="reel-summary" class="hint"></span></div>
+  <p class="note">Shots appear here in the order you add them. Reordering, trimming, preview and export are not built yet.</p>
+  <ol id="reel-list" class="reel-list"></ol>
+  <p id="reel-empty" class="empty">Your reel is empty. Find a moment in Search and choose “Add to reel”.</p>
+  <p><a class="text-link" href="#search">Back to search</a></p>
+</section>
 </main>
-</body></html>
+
+<dialog id="picker" class="picker" aria-labelledby="picker-title">
+  <div class="picker-head">
+    <h2 id="picker-title">Choose a video</h2>
+    <form method="dialog"><button class="icon-button" aria-label="Close">×</button></form>
+  </div>
+  <div class="picker-tools">
+    <input id="picker-filter" type="search" placeholder="Filter by name or description" aria-label="Filter videos by name or description" autocomplete="off">
+    <label class="toggle"><input id="heldout-only" type="checkbox"> Held-out only</label>
+  </div>
+  <p class="hint picker-note">Held-out clips were never used to train or tune the model.</p>
+  <ul id="picker-grid" class="picker-grid" aria-label="Videos"></ul>
+  <p id="picker-none" class="empty picker-none" hidden>No videos match this filter.</p>
+  <div class="picker-foot">
+    <span id="source-count" class="hint" aria-live="polite"></span>
+    <form method="dialog"><button class="button">Done</button></form>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" hidden><span id="toast-text"></span><span id="toast-separator" aria-hidden="true">·</span><button id="toast-action" type="button"></button></div>
+<p id="announce" class="visually-hidden" aria-live="polite"></p>
+</body>
+</html>

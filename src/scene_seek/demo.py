@@ -1,21 +1,50 @@
 """Local video search server."""
 import argparse
 import json
-import mimetypes
+import math
+import os
 import re
 import shutil
+import subprocess
 import threading
 import time
+import uuid
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
 import torch
-from .io import ROOT, read, sha
+from .io import ROOT, read, save, sha
 from .models import RelevanceModel, ResidualRelevanceModel
-from .encoding import Encoder, encode_video, aggregate_segments
+from .encoding import Encoder, encode_video, aggregate_segments, probe
 from .decoding import decode, decode_excess
 
 DECODERS = {'excess': 'Excess-mass intervals', 'threshold': 'Threshold & merge', 'fixed': 'Fixed windows'}
+# The 49 held-out report-split clips. Their annotated queries and windows are the only
+# annotations the UI shows; data/training/ is never read (it is absent on a fresh clone).
+HELDOUT = ROOT / 'results/v2/qualitative.json'
+CATALOG_CACHE = ROOT / 'data/catalog_cache.json'
+THUMBS = ROOT / 'data/thumbs'
+
+UI_DIR = (ROOT / 'ui').resolve()
+# Fixed content types. mimetypes is not used because on Windows it reads the registry,
+# which some installers change, and with nosniff a wrong .js type blocks the whole UI.
+STATIC_TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+                '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.ico': 'image/x-icon'}
+
+
+def static_file(url_path):
+    """The file under ui/ for a URL path, or None. `/` maps to ui/index.html."""
+    relative = 'index.html' if url_path == '/' else unquote(url_path).lstrip('/')
+    if not relative or '\x00' in relative:
+        return None
+    try:
+        path = (UI_DIR / relative).resolve()
+    except (OSError, ValueError):
+        return None
+    if not path.is_relative_to(UI_DIR) or path.suffix.lower() not in STATIC_TYPES or not path.is_file():
+        return None
+    return path
 
 
 class Demo:
@@ -67,10 +96,91 @@ class Demo:
                                   'Install FFmpeg (see README.md).')
         for note in self.notes:
             print('Warning:', note, flush=True)
+        self.thumb_slots = threading.Semaphore(3)  # at most 3 FFmpeg thumbnail processes at once
+        self.build_catalog()
+
+    def build_catalog(self):
+        """Display metadata for every video, built once at startup."""
+        number = {row['vid']: i for i, row in enumerate(read(ROOT / 'data/samples.json'), 1)}
+        examples = {}
+        if HELDOUT.exists():
+            for row in read(HELDOUT)['all']:
+                examples.setdefault(row['vid'], []).append({'query': row['query'], 'truth': row['truth']})
+        else:
+            print('Warning: results/v2/qualitative.json is missing, so no clip is marked held-out.', flush=True)
+        self.durations = self.probe_durations()
+        self.entries = {}
+        for vid in self.videos:
+            duration = self.durations.get(vid)
+            self.entries[vid] = {'vid': vid, 'video': f'/video/{vid}', 'thumb': f'/thumb/{vid}.jpg',
+                                 'name': f'Clip {number[vid]:03d}',
+                                 'duration': None if duration is None else round(duration, 3),
+                                 'source': 'sample', 'heldout': vid in examples, 'examples': examples.get(vid, [])}
+
+    def probe_durations(self):
+        """ffprobe durations, cached in data/catalog_cache.json by vid and file size."""
+        try:
+            cached = read(CATALOG_CACHE)['videos']
+        except (OSError, ValueError, KeyError, TypeError):
+            cached = {}
+        info, todo = {}, []
+        for vid, path in self.videos.items():
+            size = path.stat().st_size
+            hit = cached.get(vid) if isinstance(cached, dict) else None
+            if isinstance(hit, dict) and hit.get('bytes') == size and isinstance(hit.get('duration'), (int, float)):
+                info[vid] = hit
+            else:
+                todo.append((vid, path, size))
+        if todo:
+            print(f'Reading the length of {len(todo)} videos (only needed once)...', flush=True)
+
+            def one(item):
+                vid, path, size = item
+                try:
+                    duration, width, height = probe(path)
+                except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError) as exc:
+                    print(f'Warning: could not read the length of {path.name}: {exc}', flush=True)
+                    return vid, None
+                return vid, {'bytes': size, 'duration': duration, 'width': width, 'height': height}
+
+            with ThreadPoolExecutor(max_workers=8) as pool:
+                info.update((vid, row) for vid, row in pool.map(one, todo) if row)
+            save(CATALOG_CACHE, {'version': 1, 'videos': info})
+        return {vid: float(row['duration']) for vid, row in info.items()}
 
     def catalog(self):
-        return [{'vid': vid, 'video': f'/video/{vid}', 'name': path.name}
-                for vid, path in self.videos.items()]
+        settings = {kind: {'threshold': self.spec[kind]['threshold'], 'k': self.spec[kind]['k']}
+                    for kind in ('final', 'clip')}
+        return {'settings': settings, 'videos': list(self.entries.values())}
+
+    def thumbnail(self, vid, t=None):
+        """A cached 320 px wide JPEG of the frame at whole second t (default: 30% in)."""
+        duration = self.durations.get(vid)
+        if t is None:
+            t = 0.3 * duration if duration else 0
+        t = round(t)
+        if duration is not None:
+            t = min(t, math.floor(duration - 0.5))
+        t = max(0, t)
+        out = THUMBS / f'{vid}_{t}.jpg'
+        if out.is_file():
+            return out
+        with self.thumb_slots:
+            if out.is_file():  # another request made it while this one waited
+                return out
+            THUMBS.mkdir(parents=True, exist_ok=True)
+            tmp = THUMBS / f'{vid}_{t}.{uuid.uuid4().hex[:8]}.part.jpg'
+            try:
+                done = subprocess.run(['ffmpeg', '-v', 'error', '-ss', str(t), '-i', str(self.videos[vid]),
+                                       '-frames:v', '1', '-vf', 'scale=320:-2', '-q:v', '4', str(tmp)],
+                                      stdin=subprocess.DEVNULL, capture_output=True, timeout=30)
+                if done.returncode or not tmp.is_file() or not tmp.stat().st_size:
+                    raise RuntimeError(f'ffmpeg made no thumbnail for {vid} at {t} s: '
+                                       f'{done.stderr.decode(errors="replace")[-500:]}')
+                os.replace(tmp, out)
+            finally:
+                tmp.unlink(missing_ok=True)
+        return out
 
     def video_features(self, vid):
         if vid in self.features:
@@ -168,9 +278,10 @@ def handler_for(demo):
         def do_GET(self):
             if not self.local_request():
                 return self.send_json(403, {'error': 'Local requests only.'})
-            path = urlsplit(self.path).path
+            url = urlsplit(self.path)
+            path = url.path
             if path == '/api/videos':
-                return self.send_json(200, {'videos': demo.catalog()})
+                return self.send_json(200, demo.catalog())
             if path.startswith('/video/'):
                 try:
                     vid = path.removeprefix('/video/')
@@ -178,13 +289,29 @@ def handler_for(demo):
                     return self.serve_file(video, 'video/mp4', ranges=True)
                 except (ValueError, KeyError):
                     return self.send_json(404, {'error': 'Video not found.'})
-            files = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css'}
-            if path not in files:
+            if path.startswith('/thumb/'):
+                vid = path.removeprefix('/thumb/').removesuffix('.jpg')
+                if not path.endswith('.jpg') or vid not in demo.videos:
+                    return self.send_json(404, {'error': 'Video not found.'})
+                try:
+                    t = parse_qs(url.query).get('t', [None])[-1]
+                    t = None if t is None else float(t)
+                    if t is not None and not math.isfinite(t):
+                        raise ValueError
+                except ValueError:
+                    return self.send_json(400, {'error': 'The thumbnail time must be a number of seconds.'})
+                try:
+                    image = demo.thumbnail(vid, t)
+                except (OSError, subprocess.SubprocessError, RuntimeError) as exc:
+                    print('Thumbnail failed:', exc, flush=True)
+                    return self.send_json(500, {'error': 'Could not make a thumbnail for this video.'})
+                return self.serve_file(image, 'image/jpeg', cache='max-age=86400')
+            file = static_file(path)
+            if file is None:
                 return self.send_json(404, {'error': 'Not found.'})
-            file = ROOT / 'ui' / files[path]
-            return self.serve_file(file, mimetypes.guess_type(file)[0] or 'text/plain')
+            return self.serve_file(file, STATIC_TYPES[file.suffix.lower()])
 
-        def serve_file(self, path, content_type, ranges=False):
+        def serve_file(self, path, content_type, ranges=False, cache='no-store'):
             size = path.stat().st_size
             try:
                 start, end, status = byte_range(self.headers.get('Range') if ranges else None, size)
@@ -198,7 +325,7 @@ def handler_for(demo):
             self.send_header('Content-Type', content_type)
             self.send_header('Content-Length', str(end - start + 1))
             self.send_header('X-Content-Type-Options', 'nosniff')
-            self.send_header('Cache-Control', 'no-store')
+            self.send_header('Cache-Control', cache)
             self.send_header('Content-Security-Policy', "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; media-src 'self'; img-src 'self'; connect-src 'self'; frame-ancestors 'none'")
             if ranges:
                 self.send_header('Accept-Ranges', 'bytes')
@@ -217,7 +344,7 @@ def handler_for(demo):
                             break
                         self.wfile.write(chunk)
                         remaining -= len(chunk)
-            except (BrokenPipeError, ConnectionResetError):
+            except ConnectionError:
                 pass  # Normal when the player seeks or changes source.
 
         def do_POST(self):
