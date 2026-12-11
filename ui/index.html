@@ -93,6 +93,38 @@
   <p id="reel-save-error" class="note warn" hidden>This browser isn’t saving your reel, so it will be lost when the page reloads.</p>
   <div class="reel-layout">
     <div class="reel-board">
+      <details id="script" class="panel script-panel">
+        <summary><span class="script-summary-title">Build from script</span><span class="hint">Write one description per line and get one shot for each, in order, from one or more videos.</span></summary>
+        <form id="script-form" class="script-body" novalidate>
+          <label for="script-lines">Descriptions, one per line</label>
+          <textarea id="script-lines" rows="5" spellcheck="true" aria-describedby="script-lines-help" placeholder="Woman in striped shirt paces around a green room.&#10;A woman holding a baby girl on a ride."></textarea>
+          <p id="script-lines-help" class="hint script-help"></p>
+          <div class="script-choices">
+            <fieldset class="choice">
+              <legend>Sources</legend>
+              <label class="radio"><input type="radio" name="script-source" value="current" checked> <span>Current video <span id="script-current" class="hint"></span></span></label>
+              <label class="radio"><input id="script-source-selected" type="radio" name="script-source" value="selected" disabled> <span id="script-selected-label">Selected videos (0)</span></label>
+              <button id="script-choose" type="button" class="text-button">Choose videos…</button>
+            </fieldset>
+            <fieldset class="choice">
+              <legend>Options</legend>
+              <label class="toggle"><input id="script-avoid" type="checkbox" checked> Avoid repeats</label>
+              <span class="target-row"><label class="toggle"><input id="script-target-on" type="checkbox"> Target length</label><input id="script-target" class="target-input" type="number" min="15" max="120" step="1" value="30" disabled aria-label="Target length in seconds"><span class="hint">s</span></span>
+              <label class="radio"><input type="radio" name="script-mode" value="append" checked> Append to reel</label>
+              <label class="radio"><input type="radio" name="script-mode" value="replace"> Replace reel</label>
+            </fieldset>
+          </div>
+          <p id="script-estimate" class="hint script-estimate"></p>
+          <p id="script-problem" class="note warn" hidden></p>
+          <div class="script-actions">
+            <button id="script-run" type="submit" class="primary" disabled><span id="script-run-label">Build reel</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg></button>
+            <button id="script-cancel" type="button" class="button" hidden>Cancel</button>
+          </div>
+          <p id="script-status" class="status" aria-live="polite"></p>
+          <ol id="script-progress" class="script-progress" aria-label="Shot found for each line"></ol>
+          <p class="hint script-note"><span id="script-note-text" tabindex="0">Choosing between videos uses CLIP’s similarity to each line, and our model sets each shot’s start and end; see the measured accuracy in the report.</span></p>
+        </form>
+      </details>
       <p id="reel-help" class="hint reel-help" hidden>Drag a shot by its handle to reorder it, or use the arrow buttons. Times are in seconds and snap to 0.5 s.</p>
       <ol id="storyboard" class="storyboard" aria-label="Shots in reel order"></ol>
       <p id="reel-empty" class="empty">Your reel is empty. Find a moment in Search and choose “Add to reel”.</p>
@@ -154,12 +186,28 @@
     <input id="picker-filter" type="search" placeholder="Filter by name or description" aria-label="Filter videos by name or description" autocomplete="off">
     <label class="toggle"><input id="heldout-only" type="checkbox"> Held-out only</label>
   </div>
-  <p class="hint picker-note">Held-out clips were never used to train or tune the model.</p>
+  <p class="hint picker-note">Held-out clips were never used to train or tune the model. Your videos are outside the dataset the model was evaluated on.</p>
+  <input id="upload-input" type="file" accept=".mp4,.mov,.m4v,.mkv,.webm,video/mp4,video/quicktime,video/x-m4v,video/x-matroska,video/webm" hidden>
   <ul id="picker-grid" class="picker-grid" aria-label="Videos"></ul>
   <p id="picker-none" class="empty picker-none" hidden>No videos match this filter.</p>
   <div class="picker-foot">
     <span id="source-count" class="hint" aria-live="polite"></span>
     <form method="dialog"><button class="button">Done</button></form>
+  </div>
+</dialog>
+
+<dialog id="swap" class="picker swap" aria-labelledby="swap-title">
+  <div class="picker-head">
+    <h2 id="swap-title">Swap shot</h2>
+    <form method="dialog"><button class="icon-button" aria-label="Close">×</button></form>
+  </div>
+  <div class="swap-body">
+    <p id="swap-query" class="swap-query"></p>
+    <div class="swap-stage"><video id="swap-video" controls playsinline preload="metadata" aria-label="Clip preview"></video></div>
+    <p id="swap-playing" class="hint swap-playing" aria-live="polite"></p>
+    <p class="hint">The other clips found for this line, in the order script mode ranked them. Choose one to replace the shot.</p>
+    <ol id="swap-list" class="swap-list"></ol>
+    <p id="swap-none" class="empty" hidden>No other clips were found for this line.</p>
   </div>
 </dialog>
 

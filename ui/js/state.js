@@ -13,8 +13,10 @@ export const state = {
 
 export const MAX_SOURCES = 12;
 
-// The "Weak match" label (Step 2f) is shown only if Step 7a keeps the flag. Step 7a
-// has not run yet, so it stays off; set this to true if Step 7a keeps it.
+// The "Weak match" label (Step 2f) is shown only if Step 7a keeps the flag. It didn't:
+// on the 49 held-out clips, correct-video shots passed the threshold 87.8% of the time
+// and the best wrong video's 98.0% (results/v2/cross_video.json), so the flag stays off
+// and Swap covers wrong picks.
 export const WEAK_FLAG = false;
 
 // Reel store (Step 4). Shots follow the reel shape in FRONTEND_TRAILER_PLAN.md
@@ -117,8 +119,16 @@ export const reel = {
     changed();
     return shot;
   },
+  // Replace every shot at once (Clear, Undo, script mode). Shots without an id, or with
+  // a repeated one, get a new id.
   replace(shots) {
-    this.shots = shots.map(s => ({...s}));
+    const ids = new Set();
+    this.shots = shots.map(s => {
+      let id = s.id;
+      while (!id || ids.has(id)) id = newId();
+      ids.add(id);
+      return {...s, id};
+    });
     changed();
   },
   // Export transition (Step 6): 'cut' or 'fade', and the fade length in seconds.

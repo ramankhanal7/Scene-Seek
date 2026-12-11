@@ -35,6 +35,35 @@ export function peakScore(scores, edges, a, b) {
   return peak === -Infinity ? 0 : peak;
 }
 
+// Script mode (Step 7): the first candidate whose IoU with every chosen shot from the
+// same video is at most maxIou. If none qualifies, the best candidate is returned with
+// repeat = true. Candidates and chosen shots are {vid, start, end}, best first.
+export function pickWithoutRepeats(candidates, chosen, maxIou = 0.3) {
+  const clashes = c => chosen.some(s => s.vid === c.vid && iou([c.start, c.end], [s.start, s.end]) > maxIou);
+  const pick = candidates.find(c => !clashes(c));
+  if (pick) return {pick, repeat: false};
+  return {pick: candidates[0] ?? null, repeat: candidates.length > 0};
+}
+
+// The highest-scoring window of `length` seconds inside [start, end], moved in `step`
+// increments (Step 7 target length). Ties go to the window nearest the middle of the
+// range, so flat stretches of the curve don't all collapse onto the start.
+export function bestSubwindow(scores, edges, start, end, length, step = 0.5) {
+  if (length >= end - start) return [start, end];
+  const middle = (start + end) / 2;
+  const count = Math.floor((end - start - length) / step + 1e-9);
+  let best = null;
+  for (let i = 0; i <= count; i++) {
+    const a = Number((start + i * step).toFixed(3));
+    const score = meanScore(scores, edges, a, a + length);
+    const off = Math.abs(a + length / 2 - middle);
+    if (!best || score > best.score + 1e-9 || (Math.abs(score - best.score) <= 1e-9 && off < best.off)) {
+      best = {a, score, off};
+    }
+  }
+  return [best.a, Number((best.a + length).toFixed(3))];
+}
+
 // Trimming (Steps 3 and 4). Every trim control snaps to TRIM_STEP and keeps a shot at
 // least TRIM_MIN long, inside [0, duration].
 export const TRIM_STEP = 0.5;

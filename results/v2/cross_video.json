@@ -1,0 +1,366 @@
+{
+  "description": "Cross-video choice for script mode (FRONTEND_TRAILER_PLAN.md Step 7a): for each of the 49 held-out demo clips' annotated queries, rank all 49 clips and check whether the annotated clip comes first.",
+  "corpus": {
+    "source": "results/v2/qualitative.json -> all (report split, never trained or tuned on)",
+    "clips": 49,
+    "queries": 49
+  },
+  "model": {
+    "checkpoint": "assets/demo_v2/residual_bce_s18.pt",
+    "sha256": "b77023e7d92a0a98ff296a24d8a281268c955e61855ca3dde35ef0aab2b88486",
+    "experiment": "residual_bce",
+    "seed": 18
+  },
+  "settings": {
+    "decoder": "excess",
+    "k_final": 0.5,
+    "k_clip": 0.5,
+    "weak_threshold": 0.21374383956193926,
+    "moment_iou": 0.5,
+    "rank_ties": "count against the correct clip"
+  },
+  "rules": {
+    "rule_1": "Script mode ranks candidates by our model's strength: the mean probability inside the decoded interval.",
+    "rule_2": "Switch to CLIP's mean cosine only if our model's video R@1 is more than 5 points below CLIP's; our model still sets each shot's start and end.",
+    "rule_3": "Keep the weak-match flag only if correct-clip top intervals pass the threshold at least 20 points more often than the best wrong clip's.",
+    "fixed_before_running": true
+  },
+  "metrics": {
+    "final": {
+      "method": "Our model (temporal): mean probability inside its top interval",
+      "video_R@1": 42.857142857142854,
+      "video_R@3": 73.46938775510205,
+      "median_rank": 2,
+      "mean_rank": 6.591836734693878,
+      "corpus_moment_R1@0.5": 24.489795918367346,
+      "chance_R@1": 2.0408163265306123,
+      "chance_R@3": 6.122448979591836,
+      "ranks": {
+        "Q2TqU-Oh7KQ_360.0_510.0": 1,
+        "wZM3Fo-ukdM_210.0_360.0": 2,
+        "QZJJO5yAPnk_60.0_210.0": 1,
+        "VXPyKbhNzKM_210.0_360.0": 37,
+        "62DoGcXSsN8_510.0_660.0": 1,
+        "ElEhQFjC9sI_510.0_660.0": 11,
+        "MkAzZOjgM5k_210.0_360.0": 1,
+        "9c_w8HU3hqc_360.0_510.0": 13,
+        "RFpRIq4aZoo_60.0_210.0": 16,
+        "--d84Ars5ng_60.0_210.0": 2,
+        "gC-_Iw3DwLA_660.0_810.0": 34,
+        "yoq80syzW0A_210.0_360.0": 1,
+        "bkUDQJJK2wk_510.0_660.0": 1,
+        "MwlMQov_K3Q_60.0_210.0": 1,
+        "v7VF55cyDUc_60.0_210.0": 17,
+        "fDjq3fjQG4U_360.0_510.0": 1,
+        "VoiahGMczYQ_60.0_210.0": 1,
+        "gPHzl9NTZFE_510.0_660.0": 2,
+        "mYDQslEc6Xk_210.0_360.0": 2,
+        "p_ZXqV5nCu8_210.0_360.0": 1,
+        "lUC-SVEn1ZM_60.0_210.0": 1,
+        "S3Z9shXOBCI_510.0_660.0": 2,
+        "hTut-vuUzI0_510.0_660.0": 1,
+        "1Fok69yafi4_60.0_210.0": 1,
+        "ST8eqW-12qc_210.0_360.0": 1,
+        "8hB_Av9Exoc_210.0_360.0": 2,
+        "o1mwYCzwt4s_360.0_510.0": 2,
+        "bRWIqrmiTN0_60.0_210.0": 41,
+        "MC6y7jwenlE_60.0_210.0": 21,
+        "XSi9PFacbgA_210.0_360.0": 1,
+        "5ghA4Xd_AoM_60.0_210.0": 2,
+        "d62kVO3jwuU_510.0_660.0": 2,
+        "wkk2b1RYEKU_660.0_810.0": 1,
+        "M4WdJpWG21U_210.0_360.0": 29,
+        "rbPeZ0PFdkk_60.0_210.0": 2,
+        "yXR17NNJgdU_60.0_210.0": 2,
+        "46LRdf1D2iw_60.0_210.0": 2,
+        "0oUU-4oBwrY_360.0_510.0": 14,
+        "rbPeZ0PFdkk_360.0_510.0": 1,
+        "a1q_1DJDUak_510.0_660.0": 2,
+        "ljwOZYa_OOE_60.0_210.0": 3,
+        "TUq8vM0pRO8_60.0_210.0": 5,
+        "4mAgjyS9VI0_510.0_660.0": 1,
+        "LRLAgQZIe6w_660.0_810.0": 1,
+        "UflHIC3rm9o_210.0_360.0": 7,
+        "CnmEkGPQvPo_510.0_660.0": 26,
+        "zTjnQ0XlAc4_60.0_210.0": 1,
+        "H7ZpwuEtPi8_210.0_360.0": 2,
+        "XFbP0Cgzzhg_60.0_210.0": 1
+      },
+      "worst_misses": [
+        {
+          "query": "Bald woman in floral dress answers her interview questions forcefully.",
+          "correct_vid": "bRWIqrmiTN0_60.0_210.0",
+          "correct_rank": 41,
+          "correct_score": 0.1056,
+          "winner_vid": "ST8eqW-12qc_210.0_360.0",
+          "winner_score": 0.8356,
+          "winner_annotated_query": "Woman talks on a couch while a video of a plane window plays on the right.",
+          "winner_interval": [
+            0.0,
+            30.0
+          ]
+        },
+        {
+          "query": "Man sits on a bench while a woman is talking.",
+          "correct_vid": "VXPyKbhNzKM_210.0_360.0",
+          "correct_rank": 37,
+          "correct_score": 0.1706,
+          "winner_vid": "d62kVO3jwuU_510.0_660.0",
+          "winner_score": 0.7812,
+          "winner_annotated_query": "Girl has multicolored hair sitting next to her dad.",
+          "winner_interval": [
+            58.0,
+            78.0
+          ]
+        },
+        {
+          "query": "Woman leaves the frame to drink in a kid.",
+          "correct_vid": "gC-_Iw3DwLA_660.0_810.0",
+          "correct_rank": 34,
+          "correct_score": 0.0393,
+          "winner_vid": "rbPeZ0PFdkk_360.0_510.0",
+          "winner_score": 0.4364,
+          "winner_annotated_query": "Baby is drinking juice in a stroller.",
+          "winner_interval": [
+            78.0,
+            114.0
+          ]
+        },
+        {
+          "query": "A man is presenting the weather.",
+          "correct_vid": "M4WdJpWG21U_210.0_360.0",
+          "correct_rank": 29,
+          "correct_score": 0.1492,
+          "winner_vid": "wkk2b1RYEKU_660.0_810.0",
+          "winner_score": 0.3111,
+          "winner_annotated_query": "Man holds up his fingers like he's counting during a snowstorm.",
+          "winner_interval": [
+            84.0,
+            102.0
+          ]
+        },
+        {
+          "query": "Woman in striped shirt paces around a green room.",
+          "correct_vid": "CnmEkGPQvPo_510.0_660.0",
+          "correct_rank": 26,
+          "correct_score": 0.1081,
+          "winner_vid": "5ghA4Xd_AoM_60.0_210.0",
+          "winner_score": 0.4781,
+          "winner_annotated_query": "Women give her review on fasting",
+          "winner_interval": [
+            52.0,
+            72.0
+          ]
+        }
+      ]
+    },
+    "clip": {
+      "method": "CLIP baseline: mean cosine inside its top interval",
+      "video_R@1": 55.10204081632653,
+      "video_R@3": 73.46938775510205,
+      "median_rank": 1,
+      "mean_rank": 3.2653061224489797,
+      "corpus_moment_R1@0.5": 30.612244897959183,
+      "chance_R@1": 2.0408163265306123,
+      "chance_R@3": 6.122448979591836,
+      "ranks": {
+        "Q2TqU-Oh7KQ_360.0_510.0": 4,
+        "wZM3Fo-ukdM_210.0_360.0": 2,
+        "QZJJO5yAPnk_60.0_210.0": 1,
+        "VXPyKbhNzKM_210.0_360.0": 10,
+        "62DoGcXSsN8_510.0_660.0": 1,
+        "ElEhQFjC9sI_510.0_660.0": 3,
+        "MkAzZOjgM5k_210.0_360.0": 1,
+        "9c_w8HU3hqc_360.0_510.0": 4,
+        "RFpRIq4aZoo_60.0_210.0": 3,
+        "--d84Ars5ng_60.0_210.0": 1,
+        "gC-_Iw3DwLA_660.0_810.0": 10,
+        "yoq80syzW0A_210.0_360.0": 1,
+        "bkUDQJJK2wk_510.0_660.0": 1,
+        "MwlMQov_K3Q_60.0_210.0": 1,
+        "v7VF55cyDUc_60.0_210.0": 4,
+        "fDjq3fjQG4U_360.0_510.0": 4,
+        "VoiahGMczYQ_60.0_210.0": 1,
+        "gPHzl9NTZFE_510.0_660.0": 2,
+        "mYDQslEc6Xk_210.0_360.0": 1,
+        "p_ZXqV5nCu8_210.0_360.0": 1,
+        "lUC-SVEn1ZM_60.0_210.0": 1,
+        "S3Z9shXOBCI_510.0_660.0": 5,
+        "hTut-vuUzI0_510.0_660.0": 1,
+        "1Fok69yafi4_60.0_210.0": 1,
+        "ST8eqW-12qc_210.0_360.0": 9,
+        "8hB_Av9Exoc_210.0_360.0": 1,
+        "o1mwYCzwt4s_360.0_510.0": 1,
+        "bRWIqrmiTN0_60.0_210.0": 42,
+        "MC6y7jwenlE_60.0_210.0": 5,
+        "XSi9PFacbgA_210.0_360.0": 2,
+        "5ghA4Xd_AoM_60.0_210.0": 1,
+        "d62kVO3jwuU_510.0_660.0": 5,
+        "wkk2b1RYEKU_660.0_810.0": 1,
+        "M4WdJpWG21U_210.0_360.0": 2,
+        "rbPeZ0PFdkk_60.0_210.0": 2,
+        "yXR17NNJgdU_60.0_210.0": 2,
+        "46LRdf1D2iw_60.0_210.0": 1,
+        "0oUU-4oBwrY_360.0_510.0": 4,
+        "rbPeZ0PFdkk_360.0_510.0": 2,
+        "a1q_1DJDUak_510.0_660.0": 1,
+        "ljwOZYa_OOE_60.0_210.0": 1,
+        "TUq8vM0pRO8_60.0_210.0": 1,
+        "4mAgjyS9VI0_510.0_660.0": 1,
+        "LRLAgQZIe6w_660.0_810.0": 1,
+        "UflHIC3rm9o_210.0_360.0": 1,
+        "CnmEkGPQvPo_510.0_660.0": 7,
+        "zTjnQ0XlAc4_60.0_210.0": 1,
+        "H7ZpwuEtPi8_210.0_360.0": 1,
+        "XFbP0Cgzzhg_60.0_210.0": 1
+      },
+      "worst_misses": [
+        {
+          "query": "Bald woman in floral dress answers her interview questions forcefully.",
+          "correct_vid": "bRWIqrmiTN0_60.0_210.0",
+          "correct_rank": 42,
+          "correct_score": 0.2149,
+          "winner_vid": "yXR17NNJgdU_60.0_210.0",
+          "winner_score": 0.2691,
+          "winner_annotated_query": "Woman in red top monologues with with white pillows on the couch behind her.",
+          "winner_interval": [
+            80.0,
+            90.0
+          ]
+        },
+        {
+          "query": "Man sits on a bench while a woman is talking.",
+          "correct_vid": "VXPyKbhNzKM_210.0_360.0",
+          "correct_rank": 10,
+          "correct_score": 0.2499,
+          "winner_vid": "0oUU-4oBwrY_360.0_510.0",
+          "winner_score": 0.2716,
+          "winner_annotated_query": "a woman showing her outfit to the camera and then her friend does the same",
+          "winner_interval": [
+            108.0,
+            112.0
+          ]
+        },
+        {
+          "query": "Woman leaves the frame to drink in a kid.",
+          "correct_vid": "gC-_Iw3DwLA_660.0_810.0",
+          "correct_rank": 10,
+          "correct_score": 0.2536,
+          "winner_vid": "rbPeZ0PFdkk_60.0_210.0",
+          "winner_score": 0.2853,
+          "winner_annotated_query": "A woman holding a baby girl on during a Disney ride",
+          "winner_interval": [
+            36.0,
+            48.0
+          ]
+        },
+        {
+          "query": "Woman talks on a couch while a video of a plane window plays on the right.",
+          "correct_vid": "ST8eqW-12qc_210.0_360.0",
+          "correct_rank": 9,
+          "correct_score": 0.2713,
+          "winner_vid": "yXR17NNJgdU_60.0_210.0",
+          "winner_score": 0.2989,
+          "winner_annotated_query": "Woman in red top monologues with with white pillows on the couch behind her.",
+          "winner_interval": [
+            52.0,
+            68.0
+          ]
+        },
+        {
+          "query": "Woman in striped shirt paces around a green room.",
+          "correct_vid": "CnmEkGPQvPo_510.0_660.0",
+          "correct_rank": 7,
+          "correct_score": 0.228,
+          "winner_vid": "0oUU-4oBwrY_360.0_510.0",
+          "winner_score": 0.2457,
+          "winner_annotated_query": "a woman showing her outfit to the camera and then her friend does the same",
+          "winner_interval": [
+            64.0,
+            106.0
+          ]
+        }
+      ]
+    },
+    "diagnostic_clip_cosine_on_our_intervals": {
+      "method": "Diagnostic: CLIP's mean cosine inside our model's top interval",
+      "video_R@1": 61.224489795918366,
+      "video_R@3": 81.63265306122449,
+      "median_rank": 1,
+      "mean_rank": 3.9183673469387754,
+      "corpus_moment_R1@0.5": 32.6530612244898,
+      "chance_R@1": 2.0408163265306123,
+      "chance_R@3": 6.122448979591836,
+      "ranks": {
+        "Q2TqU-Oh7KQ_360.0_510.0": 2,
+        "wZM3Fo-ukdM_210.0_360.0": 1,
+        "QZJJO5yAPnk_60.0_210.0": 1,
+        "VXPyKbhNzKM_210.0_360.0": 1,
+        "62DoGcXSsN8_510.0_660.0": 1,
+        "ElEhQFjC9sI_510.0_660.0": 2,
+        "MkAzZOjgM5k_210.0_360.0": 1,
+        "9c_w8HU3hqc_360.0_510.0": 16,
+        "RFpRIq4aZoo_60.0_210.0": 27,
+        "--d84Ars5ng_60.0_210.0": 1,
+        "gC-_Iw3DwLA_660.0_810.0": 5,
+        "yoq80syzW0A_210.0_360.0": 1,
+        "bkUDQJJK2wk_510.0_660.0": 1,
+        "MwlMQov_K3Q_60.0_210.0": 1,
+        "v7VF55cyDUc_60.0_210.0": 12,
+        "fDjq3fjQG4U_360.0_510.0": 3,
+        "VoiahGMczYQ_60.0_210.0": 1,
+        "gPHzl9NTZFE_510.0_660.0": 2,
+        "mYDQslEc6Xk_210.0_360.0": 1,
+        "p_ZXqV5nCu8_210.0_360.0": 1,
+        "lUC-SVEn1ZM_60.0_210.0": 1,
+        "S3Z9shXOBCI_510.0_660.0": 3,
+        "hTut-vuUzI0_510.0_660.0": 1,
+        "1Fok69yafi4_60.0_210.0": 1,
+        "ST8eqW-12qc_210.0_360.0": 28,
+        "8hB_Av9Exoc_210.0_360.0": 1,
+        "o1mwYCzwt4s_360.0_510.0": 1,
+        "bRWIqrmiTN0_60.0_210.0": 32,
+        "MC6y7jwenlE_60.0_210.0": 1,
+        "XSi9PFacbgA_210.0_360.0": 4,
+        "5ghA4Xd_AoM_60.0_210.0": 1,
+        "d62kVO3jwuU_510.0_660.0": 3,
+        "wkk2b1RYEKU_660.0_810.0": 1,
+        "M4WdJpWG21U_210.0_360.0": 2,
+        "rbPeZ0PFdkk_60.0_210.0": 2,
+        "yXR17NNJgdU_60.0_210.0": 1,
+        "46LRdf1D2iw_60.0_210.0": 1,
+        "0oUU-4oBwrY_360.0_510.0": 2,
+        "rbPeZ0PFdkk_360.0_510.0": 1,
+        "a1q_1DJDUak_510.0_660.0": 3,
+        "ljwOZYa_OOE_60.0_210.0": 1,
+        "TUq8vM0pRO8_60.0_210.0": 1,
+        "4mAgjyS9VI0_510.0_660.0": 1,
+        "LRLAgQZIe6w_660.0_810.0": 4,
+        "UflHIC3rm9o_210.0_360.0": 1,
+        "CnmEkGPQvPo_510.0_660.0": 10,
+        "zTjnQ0XlAc4_60.0_210.0": 1,
+        "H7ZpwuEtPi8_210.0_360.0": 1,
+        "XFbP0Cgzzhg_60.0_210.0": 1
+      }
+    }
+  },
+  "weak_flag_check": {
+    "threshold": 0.21374383956193926,
+    "correct_clip_pass_rate": 87.75510204081633,
+    "best_wrong_clip_pass_rate": 97.95918367346938,
+    "difference_points": -10.204081632653057
+  },
+  "decisions": {
+    "ranking_score": "clip_mean_cosine",
+    "ranking_score_reason": "Our model's video R@1 (42.9%) is more than 5 points below CLIP's (55.1%). Decided on these same 49 clips.",
+    "keep_weak_flag": false,
+    "weak_flag_reason": "Correct clips pass the threshold 87.8% of the time and the best wrong clip 98.0%, a difference of -10.2 points (less than 20)."
+  },
+  "caveats": [
+    "Some QVHighlights queries are generic (\"a woman talks to the camera\"), so a \"wrong\" clip can be a valid match. The numbers are therefore a lower bound.",
+    "49 clips is a small library; accuracy would fall with more videos.",
+    "The demo model is the BCE-only variant and never trained with mismatched-query (cross-video) negatives.",
+    "The ranking rule and the weak-flag decision were made on these same 49 clips."
+  ],
+  "elapsed_seconds": 86.5
+}

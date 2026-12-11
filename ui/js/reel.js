@@ -20,6 +20,7 @@ export const ICONS = {
 let toastTimer = 0;
 let toastTimeout = 0;
 let openInSearch = () => {};
+let openSwap = () => {};
 let dragId = null;          // id of the shot being dragged
 const cards = new Map();    // shot id -> storyboard card parts
 
@@ -207,6 +208,9 @@ function buildCard(id) {
   body.append(title, query, trim.root);
 
   const actions = el('div', 'story-actions');
+  // Swap (Step 7): script-built shots can be replaced with one of their alternates.
+  const swap = button('button small accent', 'Swap');
+  swap.addEventListener('click', () => openSwap(id, swap));
   const open = button('button small', 'Open in Search');
   open.addEventListener('click', () => openInSearch(id));
   const download = iconButton('download', 'Download clip');
@@ -220,7 +224,7 @@ function buildCard(id) {
   down.addEventListener('click', () => moveBy(id, 1));
   const remove = iconButton('remove', 'Remove');
   remove.addEventListener('click', () => removeShot(id));
-  actions.append(open, download, up, down, remove);
+  actions.append(swap, open, download, up, down, remove);
   li.append(grip, index, thumb, body, actions);
 
   grip.addEventListener('dragstart', event => {
@@ -237,7 +241,7 @@ function buildCard(id) {
     li.classList.remove('dragging');
     clearDropLine();
   });
-  return {li, index, thumb, name, when, weak, query, trim, open, download, up, down, remove};
+  return {li, index, thumb, name, when, weak, query, trim, swap, open, download, up, down, remove};
 }
 
 function updateCard(parts, shot, i) {
@@ -254,6 +258,8 @@ function updateCard(parts, shot, i) {
   parts.query.textContent = `“${shot.query}”`;
   parts.query.title = shot.query;
   parts.trim.update(shot, {duration: entry?.duration || 0, name: `shot ${n}`});
+  parts.swap.hidden = !(shot.origin === 'script' && shot.alternates.length > 0);
+  parts.swap.setAttribute('aria-label', `Swap shot ${n} for another clip`);
   parts.open.setAttribute('aria-label', `Open shot ${n} in Search to trim it on the timeline`);
   parts.download.setAttribute('aria-label', `Download shot ${n} as an MP4`);
   parts.up.setAttribute('aria-label', `Move shot ${n} up`);
@@ -335,8 +341,9 @@ function initDragAndDrop() {
 
 // ---- Wiring --------------------------------------------------------------------------
 
-export function initReel({onOpenInSearch} = {}) {
+export function initReel({onOpenInSearch, onSwap} = {}) {
   if (onOpenInSearch) openInSearch = onOpenInSearch;
+  if (onSwap) openSwap = onSwap;
   const box = $('toast');
   box.addEventListener('pointerenter', () => clearTimeout(toastTimer));
   box.addEventListener('pointerleave', () => { if (!box.contains(document.activeElement)) armToast(); });

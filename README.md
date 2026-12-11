@@ -32,6 +32,8 @@ FFmpeg must be on PATH for setup. If the optional `static-ffmpeg` package is ins
 
 Export: **Export MP4** in the Reel view joins the shots into one MP4 (640×360 for the sample videos) in `data/exports/`, which keeps the 10 newest exports. A reel can have up to 30 shots and 5 minutes. On a Windows 11 test machine, a 60-second, 6-shot reel exported in 6.4 s of FFmpeg time (7.1 s from request to finished file).
 
+Your own videos: put your own videos in `data/my_videos/` and restart the demo. MP4, MOV, M4V, MKV and WebM files up to 10 minutes are converted once to a browser-safe MP4 (in `data/my_videos/.converted/`) and appear first in the video picker with a **Your video** badge. You can also upload one (up to 300 MB) with **Add your video** in the picker. Your videos are outside the dataset the model was evaluated on.
+
 ## Held-out evaluation
 
 See [EVALUATION.md](EVALUATION.md) to retrain with separate training, validation, and held-out test source videos and generate the comparison table. The evaluation includes trivial baselines, frozen CLIP, and both learned heads; saved per-query results make failures inspectable.

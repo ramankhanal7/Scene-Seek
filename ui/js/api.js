@@ -1,6 +1,6 @@
 // Fetch wrappers for the local server, a stale-response guard and a predict cache.
 
-const OFFLINE = 'Could not reach the local server. Restart it and try again.';
+export const OFFLINE = 'Could not reach the local server. Restart it and try again.';
 
 async function request(url, options) {
   try {
@@ -48,6 +48,35 @@ export async function exportReel(body) {
   try { data = await response.json(); } catch (_) { /* reported below */ }
   if (!response.ok || !data) throw new Error(data?.error || 'The export failed. Please try again.');
   return data;
+}
+
+// Your own videos (Step 8b). Uploads use XMLHttpRequest because fetch reports no upload
+// progress. The server converts the file before answering, so onSent marks the switch
+// from "Uploading" to "Converting". Resolves to the new catalog entry.
+export const UPLOAD_LIMIT = 300 * 1024 * 1024;
+export const UPLOAD_TYPES = {
+  '.mp4': 'video/mp4', '.mov': 'video/quicktime', '.m4v': 'video/x-m4v', '.mkv': 'video/x-matroska', '.webm': 'video/webm',
+};
+
+export function uploadVideo(file, type, {onProgress = () => {}, onSent = () => {}} = {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', '/api/upload');
+    xhr.setRequestHeader('Content-Type', type);
+    xhr.setRequestHeader('X-Filename', encodeURIComponent(file.name));
+    xhr.responseType = 'json';
+    xhr.upload.addEventListener('progress', event => {
+      if (event.lengthComputable) onProgress(event.loaded / event.total);
+    });
+    xhr.upload.addEventListener('load', () => onSent());
+    xhr.addEventListener('load', () => {
+      const data = xhr.response;
+      if (xhr.status === 200 && data?.vid) resolve(data);
+      else reject(new Error(data?.error || 'The upload failed. Please try again.'));
+    });
+    xhr.addEventListener('error', () => reject(new Error('The upload failed. Check that the server is running and try again.')));
+    xhr.send(file);
+  });
 }
 
 // Stale-response guard: every call numbers itself, and only the latest call's answer

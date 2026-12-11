@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import torch
 from . import export as reel_export
+from . import my_videos
 from .io import ROOT, read, save, sha
 from .models import RelevanceModel, ResidualRelevanceModel
 from .encoding import Encoder, encode_video, aggregate_segments, probe
@@ -104,6 +105,9 @@ class Demo:
         self.media = {}         # vid -> export.media_info(), filled on first export
         self.export_kinds = {}  # export id -> 'clip' or 'reel', for the download file name
         self.build_catalog()
+        # Your own videos (Step 8): registration is serialized, uploads arrive in parallel.
+        self.register_lock = threading.Lock()
+        self.scan_my_videos()
 
     def build_catalog(self):
         """Display metadata for every video, built once at startup."""
@@ -156,6 +160,83 @@ class Demo:
                 info.update((vid, row) for vid, row in pool.map(one, todo) if row)
             save(CATALOG_CACHE, {'version': 1, 'videos': info})
         return info
+
+    def scan_my_videos(self):
+        """S5: register every video file directly inside data/my_videos/ (not subfolders).
+        Files that can't be used are skipped with a console warning."""
+        folder = my_videos.MY_VIDEOS
+        if not folder.is_dir():
+            return
+        found = []
+        for path in sorted((p for p in folder.iterdir() if p.is_file() and not p.name.startswith('.')),
+                           key=lambda p: p.name.lower()):
+            if path.suffix.lower() not in my_videos.EXTENSIONS:
+                print(f'Warning: skipping my_videos/{path.name}: not a video file '
+                      f'({" ".join(my_videos.EXTENSIONS)}).', flush=True)
+                continue
+            try:
+                found.append((path, my_videos.video_id(path)))
+            except OSError as exc:
+                print(f'Warning: skipping my_videos/{path.name}: {exc}', flush=True)
+        pending = [path for path, vid in found if not my_videos.converted_path(vid).is_file()]
+        for path, vid in found:
+            if vid in self.entries:
+                print(f'Warning: skipping my_videos/{path.name}: it is the same video as '
+                      f'"{self.entries[vid]["name"]}".', flush=True)
+                continue
+            progress = f' ({pending.index(path) + 1} of {len(pending)})' if path in pending else ''
+            try:
+                self.register_my_video(path, vid=vid, progress=progress)
+            except my_videos.NotUsable as exc:
+                print(f'Warning: skipping my_videos/{path.name}: the file {exc}.', flush=True)
+            except (OSError, subprocess.SubprocessError, ValueError, KeyError, IndexError) as exc:
+                print(f'Warning: skipping my_videos/{path.name}: {exc}', flush=True)
+        mine = sum(1 for e in self.entries.values() if e['source'] == 'mine')
+        if mine:
+            print(f'Added {mine} of your own videos from data/my_videos/.', flush=True)
+
+    def register_my_video(self, path, name=None, vid=None, progress=''):
+        """Convert one of your own videos (only the first time) and add it to the catalog.
+        Returns its catalog entry. Used by the folder scan (S5) and by uploads (S6)."""
+        vid = vid or my_videos.video_id(path)
+        if vid in self.entries:
+            return self.entries[vid]
+        out = my_videos.converted_path(vid)
+        if not out.is_file():
+            height = my_videos.check(path)
+            print(f'Preparing my_videos/{path.name}{progress}...', flush=True)
+            my_videos.convert(path, out, height)
+        duration, width, height = probe(out)
+        if name:
+            my_videos.store_name(vid, name)
+        self.videos[vid] = out.resolve()
+        self.durations[vid] = float(duration)
+        self.entries[vid] = {'vid': vid, 'video': f'/video/{vid}', 'thumb': f'/thumb/{vid}.jpg',
+                             'name': name or my_videos.stored_name(vid) or path.stem,
+                             'duration': round(float(duration), 3), 'width': width, 'height': height,
+                             'source': 'mine', 'heldout': False, 'examples': []}
+        return self.entries[vid]
+
+    def upload(self, stream, size, ext, name):
+        """S6: save an uploaded video as data/my_videos/upload-<uuid8><ext> and register it.
+        Returns its catalog entry. On failure the saved file is deleted again."""
+        part, token = my_videos.receive(stream, size)
+        path = my_videos.MY_VIDEOS / f'upload-{token[:8]}{ext}'
+        os.replace(part, path)
+        with self.register_lock:
+            vid = None
+            try:
+                vid = my_videos.video_id(path)
+                if vid in self.entries:  # the same video is already in the catalog
+                    path.unlink(missing_ok=True)
+                    return self.entries[vid]
+                return self.register_my_video(path, name=name, vid=vid)
+            except BaseException:
+                path.unlink(missing_ok=True)
+                if vid and vid not in self.entries:
+                    my_videos.converted_path(vid).unlink(missing_ok=True)
+                    (my_videos.CONVERTED / f'{vid}.json').unlink(missing_ok=True)
+                raise
 
     def catalog(self):
         settings = {kind: {'threshold': self.spec[kind]['threshold'], 'k': self.spec[kind]['k']}
@@ -407,6 +488,8 @@ def handler_for(demo):
         def do_POST(self):
             if not self.local_request():
                 return self.send_json(403, {'error': 'Local requests only.'})
+            if self.path == '/api/upload':
+                return self.receive_upload()
             limit = BODY_LIMITS.get(self.path)
             if limit is None:
                 return self.send_json(404, {'error': 'Not found.'})
@@ -431,6 +514,32 @@ def handler_for(demo):
                 message = 'The export failed.' if exporting else 'Prediction failed.'
                 return self.send_json(500, {'error': f'{message} Check the local server log and try again.'})
             self.send_json(200, result)
+
+        def receive_upload(self):
+            """POST /api/upload (S6): raw video bytes, with Content-Type video/*, Content-Length
+            and X-Filename (the URL-encoded display name)."""
+            ext = my_videos.UPLOAD_TYPES.get(self.headers.get('Content-Type', '').split(';')[0].strip().lower())
+            try:
+                size = int(self.headers.get('Content-Length', ''))
+            except ValueError:
+                size = 0
+            if ext is None or not 0 < size <= my_videos.MAX_UPLOAD:
+                self.close_connection = True  # the body is not read
+                if ext is None:
+                    return self.send_json(415, {'error': 'Upload an MP4, MOV, M4V, MKV or WebM video.'})
+                if size > my_videos.MAX_UPLOAD:
+                    return self.send_json(413, {'error': 'Videos can be at most 300 MB.'})
+                return self.send_json(411, {'error': 'The upload is empty or its size is missing.'})
+            name = my_videos.display_name(unquote(self.headers.get('X-Filename', '')))
+            try:
+                entry = demo.upload(self.rfile, size, ext, name)
+            except my_videos.NotUsable as exc:
+                return self.send_json(400, {'error': f'This file {exc}.'})
+            except Exception:
+                import traceback
+                traceback.print_exc()
+                return self.send_json(500, {'error': 'The upload failed. Check the local server log and try again.'})
+            self.send_json(200, entry)
     return Handler
 
 

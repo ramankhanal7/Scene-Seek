@@ -1,6 +1,9 @@
 // Video picker (Step 2b): a <dialog> grid of every video with thumbnails, a filter,
 // a "Held-out only" switch and "Use as source" checkboxes for script mode (Step 7).
+// The first tile adds your own video by upload (Step 8b); it is also a drop zone.
+import {UPLOAD_LIMIT, UPLOAD_TYPES, uploadVideo} from './api.js';
 import {time} from './format.js';
+import {toast} from './reel.js';
 import {MAX_SOURCES, state} from './state.js';
 
 const $ = id => document.getElementById(id);
@@ -11,6 +14,8 @@ const heldoutOnly = $('heldout-only');
 let tiles = [];
 let roving = null;
 let choose = () => {};
+let add = null;          // parts of the "Add your video" tile
+let uploading = false;
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -56,6 +61,127 @@ function buildTile(entry) {
   li.append(main, source);
   return {entry, li, main, box, text: `${entry.name} ${description} ${entry.vid}`.toLowerCase()};
 }
+
+// ---- Your own videos (Step 8b) ------------------------------------------------------
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const megabytes = bytes => `${Math.round(bytes / (1024 * 1024))} MB`;
+
+function buildAddTile() {
+  const li = el('li', 'tile add-tile');
+  const main = el('button', 'add-main');
+  main.type = 'button';
+  main.setAttribute('aria-describedby', 'add-hint add-status');
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(SVG_NS, 'path');
+  path.setAttribute('d', 'M12 5v14M5 12h14');
+  svg.append(path);
+  const hint = el('span', 'add-hint', 'Choose a file or drop it here. MP4, MOV, M4V, MKV or WebM, up to 300 MB and 10 minutes.');
+  hint.id = 'add-hint';
+  const status = el('span', 'add-status');
+  status.id = 'add-status';
+  status.setAttribute('aria-live', 'polite');
+  const progress = el('span', 'add-progress');
+  progress.hidden = true;
+  const bar = el('i');
+  progress.append(bar);
+  main.append(svg, el('span', 'add-title', 'Add your video'), hint, status, progress);
+  main.addEventListener('click', () => $('upload-input').click());
+  li.append(main);
+  return {li, main, status, progress, bar};
+}
+
+function setUploadStatus(text, {error = false, fraction = null} = {}) {
+  add.status.textContent = text;
+  add.status.classList.toggle('error', error);
+  add.progress.hidden = fraction === null;
+  if (fraction !== null) add.bar.style.width = `${Math.round(fraction * 100)}%`;
+}
+
+// The Content-Type to send, or an error message. Checked here so an unusable file is
+// rejected before any bytes are sent.
+function checkFile(file) {
+  const ext = (file.name.match(/\.[^.]+$/)?.[0] || '').toLowerCase();
+  const type = UPLOAD_TYPES[ext] || (Object.values(UPLOAD_TYPES).includes(file.type) ? file.type : null);
+  if (!type) return {error: `“${file.name}” isn’t a video this demo can use. Choose an MP4, MOV, M4V, MKV or WebM file.`};
+  if (file.size === 0) return {error: `“${file.name}” is empty.`};
+  if (file.size > UPLOAD_LIMIT) return {error: `“${file.name}” is ${megabytes(file.size)}. Videos can be at most 300 MB.`};
+  return {type};
+}
+
+async function startUpload(file) {
+  if (uploading || !file) return;
+  const {type, error} = checkFile(file);
+  if (error) {
+    setUploadStatus(error, {error: true});
+    return;
+  }
+  uploading = true;
+  add.main.disabled = true;
+  setUploadStatus('Uploading 0%', {fraction: 0});
+  try {
+    const entry = await uploadVideo(file, type, {
+      onProgress: f => setUploadStatus(`Uploading ${Math.floor(f * 100)}%`, {fraction: f}),
+      onSent: () => setUploadStatus('Converting…'),
+    });
+    addVideo(entry);
+    setUploadStatus('');
+    if (dialog.open) {
+      select(entry.vid);
+      toast(`“${entry.name}” is ready. It is indexed the first time you search it.`);
+    } else {
+      toast(`“${entry.name}” is ready. Find it under Change video.`);
+    }
+  } catch (err) {
+    setUploadStatus(err.message, {error: true});
+  } finally {
+    uploading = false;
+    add.main.disabled = false;
+  }
+}
+
+// Add a new video to the catalog and the grid (after your other videos). A video that
+// is already there (the same file uploaded again) is left as it is.
+function addVideo(entry) {
+  if (state.byVid.has(entry.vid)) return;
+  const at = state.videos.filter(v => v.source === 'mine').length;
+  state.videos.splice(at, 0, entry);
+  state.byVid.set(entry.vid, entry);
+  const tile = buildTile(entry);
+  tiles.splice(at, 0, tile);
+  grid.insertBefore(tile.li, tiles[at + 1]?.li || null);
+  applyFilter();
+}
+
+function initUpload() {
+  add = buildAddTile();
+  const input = $('upload-input');
+  input.addEventListener('change', () => {
+    const file = input.files[0];
+    input.value = '';
+    startUpload(file);
+  });
+  const hasFiles = event => [...(event.dataTransfer?.types || [])].includes('Files');
+  dialog.addEventListener('dragover', event => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    event.dataTransfer.dropEffect = uploading ? 'none' : 'copy';
+    dialog.classList.add('dropping');
+  });
+  dialog.addEventListener('dragleave', event => {
+    if (!dialog.contains(event.relatedTarget)) dialog.classList.remove('dropping');
+  });
+  dialog.addEventListener('drop', event => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    dialog.classList.remove('dropping');
+    startUpload(event.dataTransfer.files[0]);
+  });
+}
+
+// ---- Choosing ------------------------------------------------------------------------
 
 function select(vid) {
   dialog.close();
@@ -109,11 +235,10 @@ function reveal(tile, center = false) {
   else if (bottom > grid.scrollTop + grid.clientHeight) grid.scrollTop = bottom - grid.clientHeight + 14;
 }
 
-function columns(visible) {
-  const top = visible[0]?.li.offsetTop;
-  let n = 0;
-  while (n < visible.length && visible[n].li.offsetTop === top) n++;
-  return Math.max(n, 1);
+// Grid columns, from the layout itself (the Add tile takes the first cell, so counting
+// the tiles in the first row would be one short).
+function columns() {
+  return Math.max(getComputedStyle(grid).gridTemplateColumns.split(' ').filter(Boolean).length, 1);
 }
 
 function onKeydown(event) {
@@ -121,7 +246,7 @@ function onKeydown(event) {
   if (!li) return;
   const visible = visibleTiles();
   const i = visible.findIndex(t => t.li === li);
-  const cols = columns(visible);
+  const cols = columns();
   const moves = {ArrowRight: i + 1, ArrowLeft: i - 1, ArrowDown: i + cols, ArrowUp: i - cols, Home: 0, End: visible.length - 1};
   if (i < 0 || !Object.hasOwn(moves, event.key)) return;
   event.preventDefault();
@@ -134,7 +259,8 @@ function onKeydown(event) {
 export function initPicker(onChoose) {
   choose = onChoose;
   tiles = state.videos.map(buildTile);
-  grid.replaceChildren(...tiles.map(t => t.li));
+  initUpload();
+  grid.replaceChildren(add.li, ...tiles.map(t => t.li));
   grid.addEventListener('keydown', onKeydown);
   grid.addEventListener('focusin', event => {
     const tile = tiles.find(t => t.li.contains(event.target));

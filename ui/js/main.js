@@ -5,6 +5,7 @@ import {initExporter} from './exporter.js';
 import {initPicker} from './picker.js';
 import {hidePreview, initPreview, pausePreview, showPreview} from './preview.js';
 import {focusShot, highlightShot, initReel, restoreReel, toast} from './reel.js';
+import {initScript, openSwap, refreshScript} from './script.js';
 import {editShot, initSearch, selectVideo, showError} from './search.js';
 import {state} from './state.js';
 
@@ -47,7 +48,8 @@ window.addEventListener('hashchange', () => {
 
 async function init() {
   initSearch();
-  initReel({onOpenInSearch: editShot});
+  initReel({onOpenInSearch: editShot, onSwap: openSwap});
+  initScript();
   initPreview({onShotChange: highlightShot});
   initExporter({onNotify: message => toast(message), onShowShot: focusShot, onResultPlay: pausePreview});
   $('tray-preview').addEventListener('click', () => { previewOnOpen = true; });
@@ -61,7 +63,9 @@ async function init() {
     // Only now can saved shots be checked against the catalog.
     restoreReel(state.byVid);
     initPicker(selectVideo);
-    selectVideo(state.videos[0].vid);
+    // Start on the first sample clip (held-out first), not on one of your own videos.
+    selectVideo((state.videos.find(v => v.source !== 'mine') || state.videos[0]).vid);
+    refreshScript();
   } catch (err) {
     showError(err.message);
   }
