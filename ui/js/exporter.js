@@ -74,7 +74,9 @@ async function runExport() {
     $('export-video').src = data.url;
     $('export-download').href = `${data.url}?download=1`;
     // Rounded, not truncated: the file is a frame or so shorter or longer than the reel.
-    $('export-size').textContent = `${megabytes(data.bytes)} · ${time(Math.round(data.duration))} · ${data.width}×${data.height}`;
+    // Round to 0.1 s before formatting like the summary line, so a 138.5 s reel reads 2:18
+    // in both places even though the file measures 138.53 s (or 30.97 s for a 31 s reel).
+    $('export-size').textContent = `${megabytes(data.bytes)} · ${time(Math.round(data.duration * 10) / 10)} · ${data.width}×${data.height}`;
     $('export-result').hidden = false;
     setStatus(`Exported in ${data.elapsed_seconds.toFixed(1)} s.`);
     busy = false;

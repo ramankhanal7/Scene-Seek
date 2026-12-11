@@ -105,6 +105,35 @@ Results: `results/v2/milestone4_decoding.json`; figure `decoders.png`. `scripts/
 - **Latency:** `scripts/latency_v2.py` writes `results/v2/latency.json`.
 - **Qualitative examples:** `scripts/qualitative_v2.py` writes `results/v2/qualitative.md`. It uses the 49 demo clips from the `report` split.
 
+### UI and reel builder (December 9–11)
+
+**The model is unchanged.** `models.py`, `encoding.py`, `decoding.py`, the demo checkpoint and `/api/predict` (its behaviour and its labels) were not touched. Everything below is interface and plumbing around the same predictions.
+
+- **Interface:** `ui/` is now plain JavaScript modules in `ui/js/`, with no build step.
+  - The Search view has a video picker with held-out clips first, a relevance curve with match bands, trim handles, and the annotated moment for held-out clips. Compare methods replaces the method tabs; the method names are unchanged.
+  - The Reel view has a saved, reorderable storyboard, a preview player, export, script mode with Swap, and single-clip download.
+- **Server plumbing** (`src/scene_seek/demo.py`, plus `export.py` and `my_videos.py`):
+
+  | Endpoint or change | What it does |
+  |---|---|
+  | Static files | Any file under `ui/`, with a path check, an extension allowlist (`.html .js .css .svg .ico`) and fixed content types. This replaces the three-file whitelist. |
+  | `GET /api/videos` | Adds display name, duration, size, source, the held-out flag and, for the 49 held-out clips only, their annotated queries and windows (from `results/v2/qualitative.json`), plus the tuned thresholds. Lengths are cached in `data/catalog_cache.json`. |
+  | `GET /thumb/<vid>.jpg?t=<s>` | A 320 px frame from FFmpeg, cached in `data/thumbs/`. At most 3 FFmpeg processes run at once. |
+  | `POST /api/export`, `GET /export/<id>.mp4` | `src/scene_seek/export.py` joins the requested shots with FFmpeg: frame-accurate cuts or fade through black, normalized to 30 fps, 48 kHz stereo and a 16:9 frame. The only request values that reach FFmpeg are numbers; file paths come from the catalog. Exports have their own lock (a second export gets 409, and searches keep working). Files go to `data/exports/`, which keeps the 10 newest. `?download=1` names the file. |
+  | `data/my_videos/` | `src/scene_seek/my_videos.py`: at startup, videos in this folder are converted once to a browser-safe MP4 and added to the catalog as `my-<12 hex of the file's sha256>`. Files that can't be used are skipped with a warning. |
+  | `POST /api/upload` | The same registration for a browser upload (up to 300 MB and 10 minutes). It is streamed to disk under a server-chosen name. |
+
+- **Choosing between videos (`scripts/cross_video_v2.py` → `results/v2/cross_video.json`):**
+  - **Method:** for each of the 49 held-out demo clips' annotated queries, all 49 clips are ranked, and the result is whether the annotated clip comes first. The rules for the two decisions below were fixed in the script's docstring before it ran.
+  - **Our model's confidence** (mean probability inside its top interval): video R@1 42.9%, R@3 73.5%, median rank 2, corpus moment R1@0.5 24.5%.
+  - **CLIP** (mean cosine inside its top interval): 55.1%, 73.5%, rank 1, 30.6%. Chance is 2.0% (R@1) and 6.1% (R@3).
+  - **Decision 1:** our model is more than 5 points below CLIP, so script mode ranks candidates by CLIP's mean cosine inside our model's interval, and our model still sets start and end. That ranking measured R@1 61.2% (30 of 49), R@3 81.6%, corpus moment R1@0.5 32.7%.
+  - **Decision 2:** the weak-match flag was dropped. Correct clips passed the tuned threshold less often than the best wrong clip (87.8% vs 98.0%).
+  - **Caveats:** generic queries make this a lower bound, the library is small, and the decisions were made on these same 49 clips.
+- **Tests:**
+  - `tests/test_export.py` covers request validation and the FFmpeg command. Its integration test exports 3 shots from 2 videos and checks length (7.0 s), size, audio/video sync (within 0.1 s) and that each shot is the requested one, in order, by comparing frames with the sources.
+  - `tests/test_ui_server.py` covers path traversal, the thumbnail and export routes, the held-out catalog, your own videos and uploads.
+
 ### Provenance
 
 `scripts/provenance_v2.py` writes `checkpoints/v2/MANIFEST.json`. It records the following for each checkpoint:
@@ -161,6 +190,7 @@ These false-negative rates are negligible, so the loss code was left unchanged a
 .venv/bin/python scripts/select_demo_model.py   # assets/demo_v2 (the demo model)
 .venv/bin/python scripts/latency_v2.py
 .venv/bin/python scripts/qualitative_v2.py
+.venv/bin/python scripts/cross_video_v2.py      # choosing between videos for script mode
 # Done once on December 8, after freezing all models. Do not run again:
 # .venv/bin/python scripts/evaluate_final.py --confirm
 .venv/bin/python -m unittest discover -s tests -v
@@ -178,6 +208,7 @@ Done:
 - The demo on the v2 model.
 - The provenance manifest.
 - The negative-sampling check.
+- The UI and reel builder: multi-description assembly across videos with Swap, MP4 export, single-clip download and your own videos (see "UI and reel builder" above).
 
 The write-up, with all numbers, is `../Final Report Updates.md`.
 
@@ -185,5 +216,4 @@ Cut (the report should say so):
 - The user study.
 - The team-recorded clip set; demo sample clips are used instead.
 - The segment-length and receptive-field ablations.
-- Multi-query clip assembly and export.
 - Live SlowFast extraction in the demo (future work).

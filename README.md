@@ -1,6 +1,6 @@
 # Scene Seek
 
-Search sample videos with a text description, compare our final model (frozen CLIP plus a learned temporal correction) with plain CLIP and the status-report model, and play matching moments.
+Search sample videos with a text description, compare our final model (frozen CLIP plus a learned temporal correction) with plain CLIP and the status-report model, and play matching moments. Collect moments into a reel, or write several descriptions and have the reel assembled across videos, then export it as one MP4.
 
 Install **Python 3.12**, **Git**, and **FFmpeg** (`ffmpeg` and `ffprobe` on PATH). From the cloned repo, run:
 
@@ -30,9 +30,42 @@ To rebuild the shipped model from the full pipeline ([CHANGES_V2.md](CHANGES_V2.
 
 FFmpeg must be on PATH for setup. If the optional `static-ffmpeg` package is installed in `.venv`, the demo uses its bundled binaries when FFmpeg is missing.
 
-Export: **Export MP4** in the Reel view joins the shots into one MP4 (640×360 for the sample videos) in `data/exports/`, which keeps the 10 newest exports. A reel can have up to 30 shots and 5 minutes. On a Windows 11 test machine, a 60-second, 6-shot reel exported in 6.4 s of FFmpeg time (7.1 s from request to finished file).
+## Using Scene Seek
 
-Your own videos: put your own videos in `data/my_videos/` and restart the demo. MP4, MOV, M4V, MKV and WebM files up to 10 minutes are converted once to a browser-safe MP4 (in `data/my_videos/.converted/`) and appear first in the video picker with a **Your video** badge. You can also upload one (up to 300 MB) with **Add your video** in the picker. Your videos are outside the dataset the model was evaluated on.
+The page has two views, **Search** and **Reel**, switched in the header.
+
+**Search.**
+- **Change video** opens a grid of every video. Your own videos come first, then the 49 **Held-out** clips (never used to train or tune the model), then the other samples. Filter by name or description, or tick **Held-out only**.
+- Describe a moment and press Enter. On a held-out clip, the **Try** chip runs its annotated query. The first search on a video indexes it once: under a second per minute of video on an Apple M4 (CPU only), and about 25 s per minute on the Windows 11 test machine. Later searches take well under a second.
+- The relevance curve shows where the description matches, relative to the rest of the video, with the top 3 matches as numbered bands. On a held-out clip searched with its annotated query, a bar above the curve shows the annotated moment.
+- Each match has **Play**, **Loop**, **+ Add to reel** and a download button. Select a match to trim it: drag its handles on the timeline or use the Start and End fields (0.5 s steps). **Reset** restores the model's range.
+- **Advanced** holds the interval method (excess-mass by default) and **Compare methods**, which shows our model, CLIP and the old model side by side.
+
+**Reel.**
+- Shots stay in the order you add them. Reorder by dragging a shot's handle or with the arrow buttons, trim with the Start and End fields, remove a shot, or **Open in Search** to trim it on the timeline. **Clear reel** and removals can be undone. The reel is saved in your browser, so it survives a reload.
+- The preview plays the shots in order. The scrubber spans the whole reel, and Space plays or pauses. The preview is approximate; the export is frame-accurate.
+
+**Build from script and Swap.**
+- In the Reel view, open **Build from script** and write up to 12 descriptions, one per line. Scene Seek finds one shot per line, in that order.
+- **Sources:** the current video, or the videos ticked **Use as source** in the picker (**Choose videos…**, up to 12; at most 60 searches per script).
+- **Options:** **Avoid repeats** (on by default) keeps shots from the same video from overlapping. **Target length** (15–120 s) shortens each shot to its most relevant stretch. **Append to reel** or **Replace reel**.
+- Each script-built shot has **Swap**, which lists the other clips found for that line. Play one, then choose it to replace the shot.
+- How it chooses between videos: CLIP's similarity to the line ranks the candidates, and our model sets each shot's start and end. On the 49 held-out clips this put the right video first for 61% of descriptions, against 2% by chance (`scripts/cross_video_v2.py`, `results/v2/cross_video.json`). So check the picks, and use Swap for the wrong ones.
+
+**Export and single-clip download.**
+- **Export MP4** in the Reel view joins the shots into one MP4, with **Cut** (the default) or **Fade through black** (0.25–1 s). It plays inline; **Download MP4** saves it through your browser as `scene-seek-reel-<date>-<time>.mp4`.
+- The download button on a match or a reel shot saves just that clip as `scene-seek-clip-<date>-<time>.mp4`, using its trimmed range.
+- **Where files go:** exports are written to `data/exports/`, which keeps the 10 newest.
+- **Size:** the output is 640×360 for the sample videos, and up to 1280×720 when a reel includes a higher-resolution video of your own.
+- **Limits:** up to 30 shots and 5:00 per reel, and each shot at least 0.5 s.
+- **Measured time:** on a Windows 11 test machine, a 60-second, 6-shot reel exported in 6.4 s of FFmpeg time (7.1 s from request to finished file), and a 2:18 reel in about 25 s.
+
+**Your own videos.**
+- Put your own videos in `data/my_videos/` and restart the demo. MP4, MOV, M4V, MKV and WebM files up to 10 minutes are converted once to a browser-safe MP4 (in `data/my_videos/.converted/`). Files that can't be used are skipped with a warning in the terminal.
+- You can also upload a video (up to 300 MB) with **Add your video** in the picker, or drop it onto the picker. It appears without a restart and stays after one.
+- Your videos appear first in the picker with a **Your video** badge. They are outside the dataset the model was evaluated on.
+
+Tests: `python -m unittest discover tests`. The export and server tests use FFmpeg and the sample videos when they are present, and skip those checks otherwise.
 
 ## Held-out evaluation
 

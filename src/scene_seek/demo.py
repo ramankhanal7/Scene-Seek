@@ -5,6 +5,7 @@ import math
 import os
 import re
 import shutil
+import socket
 import subprocess
 import threading
 import time
@@ -485,19 +486,38 @@ def handler_for(demo):
             except ConnectionError:
                 pass  # Normal when the player seeks or changes source.
 
+        def send_refusal(self, status, data):
+            """Answer without reading the request body, then close gently. Closing a socket
+            that still holds unread data resets the connection (on Windows especially), and
+            the client can lose the answer."""
+            self.close_connection = True
+            self.send_json(status, data)
+            try:
+                self.wfile.flush()
+                self.connection.shutdown(socket.SHUT_WR)
+                self.connection.settimeout(2)
+                for _ in range(64):  # drop at most 4 MB of the body, or stop when the client closes
+                    if not self.connection.recv(65536):
+                        break
+            except OSError:
+                pass
+
         def do_POST(self):
             if not self.local_request():
-                return self.send_json(403, {'error': 'Local requests only.'})
+                return self.send_refusal(403, {'error': 'Local requests only.'})
             if self.path == '/api/upload':
                 return self.receive_upload()
             limit = BODY_LIMITS.get(self.path)
             if limit is None:
-                return self.send_json(404, {'error': 'Not found.'})
+                return self.send_refusal(404, {'error': 'Not found.'})
             exporting = self.path == '/api/export'
             try:
                 size = int(self.headers.get('Content-Length', '0'))
-                if not 0 < size <= limit:
-                    raise ValueError('Request is too large or empty.')
+            except ValueError:
+                size = 0
+            if not 0 < size <= limit:
+                return self.send_refusal(400, {'error': 'Request is too large or empty.'})
+            try:
                 body = json.loads(self.rfile.read(size))
                 if not isinstance(body, dict):
                     raise ValueError('Expected a request object.')
@@ -523,13 +543,12 @@ def handler_for(demo):
                 size = int(self.headers.get('Content-Length', ''))
             except ValueError:
                 size = 0
-            if ext is None or not 0 < size <= my_videos.MAX_UPLOAD:
-                self.close_connection = True  # the body is not read
-                if ext is None:
-                    return self.send_json(415, {'error': 'Upload an MP4, MOV, M4V, MKV or WebM video.'})
-                if size > my_videos.MAX_UPLOAD:
-                    return self.send_json(413, {'error': 'Videos can be at most 300 MB.'})
-                return self.send_json(411, {'error': 'The upload is empty or its size is missing.'})
+            if ext is None:
+                return self.send_refusal(415, {'error': 'Upload an MP4, MOV, M4V, MKV or WebM video.'})
+            if size > my_videos.MAX_UPLOAD:
+                return self.send_refusal(413, {'error': 'Videos can be at most 300 MB.'})
+            if size <= 0:
+                return self.send_refusal(411, {'error': 'The upload is empty or its size is missing.'})
             name = my_videos.display_name(unquote(self.headers.get('X-Filename', '')))
             try:
                 entry = demo.upload(self.rfile, size, ext, name)
