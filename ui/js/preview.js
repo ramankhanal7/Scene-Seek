@@ -293,8 +293,9 @@ function render() {
   const play = $('preview-play');
   play.setAttribute('aria-label', playing ? 'Pause' : finished ? 'Play again' : 'Play');
   play.title = playing ? 'Pause (Space)' : 'Play (Space)';
-  $('preview-icon-play').hidden = playing;
-  $('preview-icon-pause').hidden = !playing;
+  // SVG elements have no `hidden` property, so set the attribute itself.
+  $('preview-icon-play').toggleAttribute('hidden', playing);
+  $('preview-icon-pause').toggleAttribute('hidden', !playing);
   const s = shots[current];
   $('preview-shot').textContent = s ? `Shot ${current + 1} of ${n} · ${s.name} · ${span(s.start, s.end)}` : '';
   $('reel-scrubber').setAttribute('aria-valuemax', String(Math.floor(total)));
