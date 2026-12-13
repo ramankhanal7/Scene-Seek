@@ -56,7 +56,6 @@ async function init() {
   route();
   try {
     const {settings, videos} = await getVideos();
-    if (!videos.length) throw new Error('No sample videos are available. Run setup first.');
     state.settings = settings || {};
     state.videos = pickerOrder(videos);
     state.byVid = new Map(state.videos.map(v => [v.vid, v]));
@@ -64,7 +63,14 @@ async function init() {
     restoreReel(state.byVid);
     initPicker(selectVideo);
     // Start on the first sample clip (held-out first), not on one of your own videos.
-    selectVideo((state.videos.find(v => v.source !== 'mine') || state.videos[0]).vid);
+    if (state.videos.length) {
+      selectVideo((state.videos.find(v => v.source !== 'mine') || state.videos[0]).vid);
+    } else {
+      // Empty library: the picker's "Add your video" tile is the way in.
+      $('cv-name').textContent = 'No videos yet';
+      $('playing').textContent = 'Add a video to begin';
+      $('change-video').disabled = false;
+    }
     refreshScript();
   } catch (err) {
     showError(err.message);

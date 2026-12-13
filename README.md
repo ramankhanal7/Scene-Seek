@@ -35,7 +35,7 @@ FFmpeg must be on PATH for setup. If the optional `static-ffmpeg` package is ins
 The page has two views, **Search** and **Reel**, switched in the header.
 
 **Search.**
-- **Change video** opens a grid of every video. Your own videos come first, then the 49 **Held-out** clips (never used to train or tune the model), then the other samples. Filter by name or description, or tick **Held-out only**.
+- **Change video** opens a grid of every video. Your own videos come first, then the 49 **Held-out** clips (never used to train or tune the model), then the other samples. Filter by name or description, or tick **Held-out only**. With no videos at all, the app starts empty: choose **Change video**, then **Add your video**.
 - Describe a moment and press Enter. On a held-out clip, the **Try** chip runs its annotated query. The first search on a video indexes it once: under a second per minute of video on an Apple M4 (CPU only), and about 25 s per minute on the Windows 11 test machine. Later searches take well under a second.
 - The relevance curve shows where the description matches, relative to the rest of the video, with the top 3 matches as numbered bands. On a held-out clip searched with its annotated query, a bar above the curve shows the annotated moment.
 - Each match has **Play**, **Loop**, **+ Add to reel** and a download button. Select a match to trim it: drag its handles on the timeline or use the Start and End fields (0.5 s steps). **Reset** restores the model's range.

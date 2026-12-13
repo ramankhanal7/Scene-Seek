@@ -214,7 +214,7 @@ function applyFilter() {
     t.li.hidden = (heldoutOnly.checked && !t.entry.heldout) || !words.every(w => t.text.includes(w));
   }
   const visible = visibleTiles();
-  $('picker-none').hidden = visible.length > 0;
+  $('picker-none').hidden = visible.length > 0 || !tiles.length;
   if (!visible.includes(roving)) setRoving(visible[0] || null);
 }
 
